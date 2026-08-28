@@ -45,7 +45,9 @@ def test_cs336_real_corpus_assembles_without_promoting_summary_claim() -> None:
         report = assemble_draft(shape, beats, source, config, output, frontmatter)
         rendered = output.read_text(encoding="utf-8")
         assert report["evidence_ids"] == ["C01", "C02", "C03"]
-        assert "kv_index = query_head // group_size" in rendered
+        assert "$$\nkv_index = query_head // group_size\n$$" in rendered
+        assert "`kv_index = query_head // group_size`" not in rendered
+        assert "\\[" not in rendered and "\\]" not in rendered
         assert "Can I explain why fewer key/value heads" in rendered
         assert "I want to explain the K/V sharing mechanism" in rendered
         assert not re.search(r"(?m)^\s*(source|locator|content):\s*", rendered)

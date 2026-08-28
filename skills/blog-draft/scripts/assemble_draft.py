@@ -265,6 +265,23 @@ def _entry_content(entry: dict[str, str]) -> str:
     return entry.get("content", "").strip()
 
 
+def _looks_like_formula(value: str) -> bool:
+    return bool(re.search(r"(?:=|\\|\^|_|∑|∫|√|sqrt|softmax|RMSNorm|LayerNorm|O\(|Θ\(|→|∈|≈)", value))
+
+
+def _render_equation_content(content: str) -> str:
+    """Render equation payload as Markdown math without exposing payload metadata."""
+    content = content.strip()
+    if not content or "$" in content:
+        return content
+    spans = list(re.finditer(r"`([^`]+)`", content))
+    if len(spans) == 1 and spans[0].span() == (0, len(content)) and _looks_like_formula(spans[0].group(1)):
+        return "$$\n" + spans[0].group(1).strip() + "\n$$"
+    if not spans and _looks_like_formula(content):
+        return "$$\n" + content + "\n$$"
+    return re.sub(r"`([^`]+)`", lambda match: "$" + match.group(1).strip() + "$", content)
+
+
 def _payload_provenance(beats: tuple[Beat, ...]) -> list[dict[str, str]]:
     manifest: list[dict[str, str]] = []
     for beat in beats:
@@ -368,7 +385,12 @@ def _rendered_payload_count(rendered: str, payload_type: str, beats: tuple[Beat,
             1
             for beat in beats
             for entry in _payload_entries(beat, canonical)
-            if _entry_content(entry) and _entry_content(entry) in rendered
+            if _entry_content(entry)
+            and (
+                _render_equation_content(_entry_content(entry))
+                if canonical == "equations"
+                else _entry_content(entry)
+            ) in rendered
         )
     if payload_type == "author_anchors":
         return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in rendered)
@@ -406,6 +428,8 @@ def _render_beat(beat: Beat, shape: Shape) -> str:
         if entries:
             if payload_type == "code":
                 chunks.append("\n\n".join(entry.get("raw", "").strip() for entry in entries))
+            elif payload_type == "equations":
+                chunks.append("\n\n".join(_render_equation_content(_entry_content(entry)) for entry in entries if _entry_content(entry)))
             else:
                 chunks.append("\n\n".join(_entry_content(entry) for entry in entries if _entry_content(entry)))
     if beat.author_anchor:
