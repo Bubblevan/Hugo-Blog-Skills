@@ -1,0 +1,8 @@
+{
+  "schema": "bubblevan/v1",
+  "title": "Hi-Agent A2A：一次实现复盘中的事实、选择与计划",
+  "date": "2026-08-28",
+  "status": "draft",
+  "visibility": "public",
+  "summary": "把测试结果、实现选择和后续计划分开记录"
+}

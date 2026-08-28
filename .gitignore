@@ -7,4 +7,8 @@ __pycache__/
 # Never commit personal source corpora or generated voice profiles
 voice-profile.md
 content-map.md
+source-set.md
+!contracts/source-set.md
+!skills/**/references/source-set.md
+!tests/real-corpus/**/source-set.md
 research/

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Blog Draft"
+  short_description: "Assemble approved beats into a Hugo draft"
+  default_prompt: "Use $blog-draft to assemble the approved Shape and completed Beats into a Hugo draft."

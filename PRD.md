@@ -274,9 +274,9 @@ The final invocation flags must be implemented according to the target harnesses
 
 ### 8.2 `blog-research`
 
-**Purpose:** Gather high-trust evidence for a technical topic and record it in a durable Markdown research artifact.
+**Purpose:** Resolve explicit evidence gaps discovered by Shape or Beats and record high-trust sources in a durable Markdown artifact.
 
-**Inputs:** research question, scope, source constraints, optional existing notes.
+**Inputs:** evidence-gap IDs, research question, scope, source constraints, Source Set, optional existing notes.
 
 **Responsibilities:**
 
@@ -288,7 +288,7 @@ The final invocation flags must be implemented according to the target harnesses
 
 **Output:** `research/<slug>.md` or the path configured by the target blog.
 
-**Must not:** draft polished article prose, cite a source it did not inspect, invent benchmark results, or hide source gaps.
+**Must not:** act as the default autonomous topic researcher, draft polished article prose, cite a source it did not inspect, invent benchmark results, or hide source gaps.
 
 **Done when:** every article-ready claim has a source or is explicitly marked `UNVERIFIED`, and the artifact can be read independently of the chat.
 
@@ -373,6 +373,10 @@ The final invocation flags must be implemented according to the target harnesses
 - produce a draft report listing unresolved gaps.
 
 **Must not:** re-shape the article, introduce new beats, decide the narrative, force fields from another Hugo site, invent a `related` array, convert plans into results, or run a silent full-site rewrite.
+
+**Mandatory preflight:** Shape must be approved; its source snapshot must be fresh; every Shape section must have exactly one completed Beat; Beat order and section order must match; inherited evidence states and claim IDs must be unchanged; and the target Hugo schema must resolve before any output is written.
+
+Draft must not create a new material claim ID. If assembled material cannot be mapped to the approved Shape/Beat evidence set, the run is blocked or reports the unresolved item instead of silently expanding the article's knowledge boundary.
 
 **Done when:** one new draft exists, its approved beats appear in order, its claims are mapped to evidence or marked unresolved, and its front matter matches the target schema.
 
@@ -469,6 +473,7 @@ frontmatter:
 
 state:
   local_dir: <gitignored path outside the public Skill Pack>
+  source_set: <local_dir>/source-set.md
   research_dir: <local_dir>/research
   content_map: <local_dir>/content-map.md
   voice_profile: <local_dir>/voice-profile.md
@@ -501,7 +506,9 @@ Every Shape artifact must contain a complete SHA-256 manifest of the source file
 
 Every material claim or explicit design decision must appear in an evidence ledger with a stable ID, claim state, evidence source, and concrete locator. The grounding ledger tracks concept dependencies; the evidence ledger tracks why a statement is allowed to exist.
 
-The canonical definitions live in `contracts/source-snapshot.md`, `contracts/evidence-ledger.md`, `contracts/claim-state.md`, and `contracts/grounding-ledger.md`. Each Skill vendors those files into its own `references/` directory so the Skill remains independently distributable.
+The canonical definitions live in `contracts/source-set.md`, `contracts/source-snapshot.md`, `contracts/evidence-ledger.md`, `contracts/claim-state.md`, and `contracts/grounding-ledger.md`. Each Skill vendors those files into its own `references/` directory so the Skill remains independently distributable.
+
+The Source Set contract records material provenance. Raw material is not necessarily evidence: LLM summaries and chat exports are `derived` context, while official documents, source code, test logs, command output, and commit diffs may be `primary` or `direct` evidence. A derived source cannot alone upgrade a claim to `verified`.
 
 ### 9.4 Claim state vocabulary
 
@@ -959,7 +966,7 @@ blog-draft
 blog-editor
 ```
 
-Also implement the shared `claim-state`, `grounding-ledger`, `source-snapshot`, and `evidence-ledger` contracts, vendored contract synchronization, fixture tests, source immutability checks, and the Hugo front matter adapter. Run the path on one real old raw-material set from the target blog. The alpha gate is evidence that Shape + Beats improve ordering and preserve facts compared with the v0.1 writer flow.
+Also implement the shared `claim-state`, `grounding-ledger`, `source-snapshot`, `source-set`, and `evidence-ledger` contracts, vendored contract synchronization, fixture tests, source immutability checks, and the Hugo front matter adapter. Run the path on sanitized real-corpus fixtures derived from a CS336 learning note and a Hi-Agent implementation recap. The alpha gate is evidence that Shape + Beats + Draft improve ordering and preserve facts compared with the v0.1 writer flow.
 
 ### 17.2 v0.2-beta: add acquisition and routing
 

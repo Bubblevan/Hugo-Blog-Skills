@@ -38,6 +38,7 @@ The repository contains both older and newer articles. Preserve the schema of th
 ## Local-only state
 
 - `state_dir`: `TODO: an ignored path outside the public Skill Pack`
+- `source_set`: `${state_dir}/source-set.md`
 - `voice_profile`: `${state_dir}/voice-profile.md`
 - `content_map`: `${state_dir}/content-map.md`
 - `research_dir`: `${state_dir}/research/`

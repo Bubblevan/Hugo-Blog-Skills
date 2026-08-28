@@ -26,7 +26,7 @@ Quality / maintenance
 └── stop-slop
 ```
 
-The current alpha implements the shared contracts and starts with `writing-shape`. The remainder is staged behind the vertical slice rather than created as empty Skill directories.
+The current alpha implements the shared contracts and the construction slice through `blog-draft`. The remaining Skills are staged behind the vertical slice rather than created as empty Skill directories.
 
 ## Repository shape
 
@@ -60,6 +60,7 @@ bubblevan-blog-skills/
 │   ├── claim-state.md
 │   ├── evidence-ledger.md
 │   ├── grounding-ledger.md
+│   ├── source-set.md
 │   └── source-snapshot.md
 ├── tests/
 │   ├── fixtures/writing-shape/
@@ -73,6 +74,8 @@ bubblevan-blog-skills/
 ```
 
 The `SKILL.md` files contain only the trigger, workflow, guardrails, and hand-offs. Site-specific paths belong in the target blog's `blog-config.md`; personal voice data belongs in the configured local state directory.
+
+The construction slice includes `writing-shape`, `writing-beats`, and `blog-draft`. Its behavioral fixtures live under `tests/real-corpus/` and cover a sanitized CS336 lecture note and a Hi-Agent implementation recap. `blog-draft` performs deterministic preflight and minimal assembly only; it does not expand the approved knowledge boundary.
 
 ## Responsibility boundaries
 

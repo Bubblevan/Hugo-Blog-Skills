@@ -16,3 +16,7 @@ Rules:
 - A claim may have multiple evidence references, but it still needs one current state.
 - `chosen` is not a factual result; keep it visibly separate from observations.
 - If the state cannot be justified from the available material, use `unknown` and record the missing evidence.
+
+## Provenance gate
+
+Claim state is constrained by Source Set provenance. `verified` requires `primary` or `direct` evidence; `chosen` may come from an author decision; `planned` may come from a plan or TODO. LLM summaries, chat exports, and other `derived` material can guide interpretation but cannot alone turn a claim into `verified`. See [source-set.md](./source-set.md).

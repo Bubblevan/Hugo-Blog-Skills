@@ -1,0 +1,8 @@
+{
+  "schema": "bubblevan/v1",
+  "title": "从 Lecture 3 的注意力变体看 K/V 共享的边界",
+  "date": "2026-08-28",
+  "status": "draft",
+  "visibility": "public",
+  "summary": "一份带来源边界的注意力机制学习笔记"
+}

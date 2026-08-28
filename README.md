@@ -1,6 +1,6 @@
 # bubblevan-blog-skills
 
-`bubblevan-blog-skills` is a small, artifact-driven Content Harness for technical learning blogs built with Hugo. It works from a separate public repository while the target blog keeps its own site configuration, article history, and private working state.
+`bubblevan-blog-skills` is a small, artifact-driven **source-grounded refinement harness** for technical learning blogs built with Hugo. It works from a separate public repository while the target blog keeps its own site configuration, article history, and private working state. Its core input is an existing source pile—notes, chats, summaries, code, tests, logs, diffs, and decisions—not an autonomous topic-to-post writer.
 
 ## Current status: v0.2-alpha in progress
 
@@ -19,9 +19,9 @@ The first vertical slice is deliberately smaller:
 blog-config → writing-shape → writing-beats → blog-draft → blog-editor
 ```
 
-The current implementation begins with the `writing-shape` Skill, the shared `claim-state` and `grounding-ledger` contracts, and fixture validation. The older six Skills remain as v0.1 compatibility material; they are not treated as the final v0.2 architecture.
+The current implementation covers the first construction slice through `blog-draft`: shared contracts, `writing-shape`, `writing-beats`, deterministic draft preflight/assembly, and two sanitized real-corpus fixtures. The older six Skills remain as v0.1 compatibility material; they are not treated as the final v0.2 architecture.
 
-Skills compose through inspectable artifacts such as `shape/<slug>.md`, `beats/<slug>.md`, and `voice-profile.md`, not through a harness-specific chain of agent calls.
+Skills compose through inspectable artifacts such as `source-set.md`, `shape/<slug>.md`, `beats/<slug>.md`, and `voice-profile.md`, not through a harness-specific chain of agent calls.
 
 The canonical source is `skills/`. Installers and harness-specific adapters may copy these folders into `.agents/skills/`, `.claude/skills/`, or another supported discovery path.
 
@@ -54,6 +54,8 @@ python tests/validate_repo.py
 ```
 
 The first check validates the alpha contracts, a representative shape artifact, all five claim states, and the immutability hash of the raw-material fixture. The second traverses every Skill, checks metadata/references/openai metadata/privacy, and uses `skills-ref validate` when that command is installed.
+
+The construction behavior is covered by `tests/test_beats.py` and `tests/test_draft.py`. The draft assembler blocks stale source snapshots, incomplete or reordered Beats, missing evidence rows, and changed/new claim IDs before writing a Hugo file.
 
 ## License
 

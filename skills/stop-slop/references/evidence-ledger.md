@@ -27,6 +27,7 @@ The evidence ledger makes every material claim or design decision traceable to s
 
 - Every material claim in the Shape artifact must have a ledger row.
 - `verified` needs direct evidence; `inferred` must identify the evidence from which it follows; `chosen` must name the author decision; `planned` and `unknown` must state what is not yet true or known.
+- The Source Set provenance policy is part of the claim check: `derived` material such as an LLM summary cannot alone support `verified`; `primary` or `direct` material can.
 - Do not use “research”, “the notes”, or “common knowledge” as the only locator.
 - Preserve exact identifiers, commands, error messages, dates, counts, and citations in the evidence or locator when they carry meaning.
 - Downstream Skills must report missing, stale, or conflicting rows instead of silently inventing replacements.

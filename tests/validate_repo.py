@@ -16,6 +16,10 @@ REQUIRED_NEW_SKILLS = {
         "scripts/beat_transition.py",
         "references/beat-artifact.md",
     ),
+    "blog-draft": (
+        "scripts/assemble_draft.py",
+        "references/draft-artifact.md",
+    ),
 }
 
 
