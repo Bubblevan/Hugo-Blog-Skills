@@ -79,6 +79,8 @@ The construction slice includes `writing-shape`, `writing-beats`, and `blog-draf
 
 Article intent is a shared input rather than a new Skill. `accumulation-note`, `project-recap`, and `distilled-essay` select different compression and author-presence policies. Optional author anchors are source-backed records consumed by Shape, Draft, and Editor; they never authorize invented first-person experience.
 
+`blog-editor` reviews six lanes in order: evidence, knowledge depth, rhythm, structure, author presence, and machine prose. `prose_metrics.py` provides signals for rhythm and fragmentation; it does not turn paragraph length or phrase frequency into automatic rewrite rules.
+
 ## Responsibility boundaries
 
 | Skill | Owns | Produces | Must not do |

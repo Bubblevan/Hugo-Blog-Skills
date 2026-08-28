@@ -1,0 +1,10 @@
+{
+  "expected_findings": [
+    "machine_gun_paragraphs",
+    "excessive_heading_fragmentation",
+    "rhetorical_filler",
+    "weak_author_presence",
+    "equation_explanation_gap",
+    "unsupported_stability_claim"
+  ]
+}

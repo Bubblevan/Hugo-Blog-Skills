@@ -20,6 +20,10 @@ REQUIRED_NEW_SKILLS = {
         "scripts/assemble_draft.py",
         "references/draft-artifact.md",
     ),
+    "blog-editor": (
+        "scripts/prose_metrics.py",
+        "references/editorial-checklist.md",
+    ),
 }
 
 

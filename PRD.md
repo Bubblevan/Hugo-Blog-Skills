@@ -387,10 +387,11 @@ Draft must not create a new material claim ID. If assembled material cannot be m
 **Review lanes:**
 
 1. factual and evidence discipline;
-2. information dependency and heading structure;
-3. Hugo front matter and local links/assets;
-4. clarity, rhythm, and author voice;
-5. machine-prose artifacts.
+2. knowledge depth and derivation completeness;
+3. paragraph rhythm and heading density;
+4. Macro Section structure and Hugo front matter/local links;
+5. sourced author presence;
+6. machine-prose artifacts.
 
 **Output modes:** advisory report by default; selected edits only after approval.
 
