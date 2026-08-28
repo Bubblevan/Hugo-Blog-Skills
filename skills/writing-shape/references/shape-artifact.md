@@ -9,8 +9,15 @@ The shape artifact is a planning hand-off, not article prose. It may be created 
 
 ## Status
 - state: proposed | approved | superseded
-- source snapshot: <path/hash summary>
 - last reviewed: <date>
+
+## Source snapshot
+
+algorithm: sha256
+
+| path | sha256 |
+|---|---|
+| <relative source path> | <64-hex digest> |
 
 ## Working title
 ...
@@ -40,6 +47,12 @@ The shape artifact is a planning hand-off, not article prose. It may be created 
 - format: prose | list | table | callout | diagram | code
 - gap or limitation:
 
+## Evidence ledger
+
+| id | statement | state | evidence | locator |
+|---|---|---|---|---|
+| C01 | <claim or decision> | verified | <source path> | <heading/line/command> |
+
 ## Grounded concepts
 - concept — evidence reference — state
 
@@ -62,8 +75,11 @@ The shape artifact is a planning hand-off, not article prose. It may be created 
 ## Contract rules
 
 - `working title`, `thesis`, `audience prerequisites`, candidate openings, approved structure, grounded concepts, evidence references, missing material, out-of-scope items, and format decisions are mandatory.
+- `source snapshot` must contain a complete SHA-256 manifest for every source file used by the shape decision. A single summary hash is insufficient.
 - Every approved section needs a purpose and either an evidence reference or an explicit gap.
-- `verified`, `inferred`, `chosen`, `planned`, and `unknown` must retain their meanings from [../../../contracts/claim-state.md](../../../contracts/claim-state.md).
+- The evidence ledger is mandatory and must map every material claim or decision to a state and a concrete source locator.
+- `verified`, `inferred`, `chosen`, `planned`, and `unknown` must retain their meanings from [claim-state.md](./claim-state.md).
+- The grounding ledger must use the vocabulary and evidence mapping from [grounding-ledger.md](./grounding-ledger.md) and [evidence-ledger.md](./evidence-ledger.md).
 - Evidence references point to a source fragment, file, command, log, citation, or author decision. A vague “research” label is not enough.
 - An approved structure may be approved while individual sections still contain `planned` or `unknown` items. Approval means the path is accepted, not that the article is true or complete.
-- Keep the source snapshot so later Skills can detect that the raw material changed.
+- Keep the complete source snapshot so later Skills can detect that the raw material changed. Any mismatch means Shape must be rerun before Beats begins.

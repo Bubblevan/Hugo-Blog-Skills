@@ -1,9 +1,10 @@
 # Local validation and editor state
 .pytest_cache/
 .mypy_cache/
+__pycache__/
 .blog-local/
 
 # Never commit personal source corpora or generated voice profiles
 voice-profile.md
-topic-map.md
+content-map.md
 research/

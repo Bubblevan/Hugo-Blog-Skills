@@ -2,8 +2,15 @@
 
 ## Status
 - state: approved
-- source snapshot: `raw-material.md`
 - last reviewed: 2026-08-28
+
+## Source snapshot
+
+algorithm: sha256
+
+| path | sha256 |
+|---|---|
+| raw-material.md | 9bbe6efdfe3e04fc396eb799d5a5ffd9987fa91aa94d56a6e55e0817a1ab66e1 |
 
 ## Working title
 
@@ -58,6 +65,16 @@ The current `Selector` contract is limited to handler selection: it covers exact
 - claim states: planned, unknown
 - format: list
 - gap or limitation: no performance measurement was recorded
+
+## Evidence ledger
+
+| id | statement | state | evidence | locator |
+|---|---|---|---|---|
+| C01 | selector tests cover exact match, no match, and malformed registry entry | verified | raw-material.md | Observed run |
+| C02 | the current selector contract is narrower than retry policy | inferred | raw-material.md | Observed run + Decision |
+| C03 | selection stays separate from retry policy in this iteration | chosen | raw-material.md | Decision |
+| C04 | a real registry fixture will be added later | planned | raw-material.md | Planned work |
+| C05 | no performance measurement was recorded | unknown | raw-material.md | Planned work |
 
 ## Grounded concepts
 

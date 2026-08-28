@@ -495,7 +495,15 @@ Each producer must state what it guarantees. Each consumer must validate the art
 
 The contract is intentionally stronger than “Skill A calls Skill B”. It permits a user to create `shape.md` in Codex, continue `beats.md` in Claude Code, and assemble the final Hugo article in Hermes without requiring a shared subagent API.
 
-### 9.3 Claim state vocabulary
+### 9.3 Source and evidence contracts
+
+Every Shape artifact must contain a complete SHA-256 manifest of the source files used to make the decision. Beats must verify that manifest before consuming the artifact; any addition, deletion, rename, or content change makes the Shape artifact stale and requires Shape to run again.
+
+Every material claim or explicit design decision must appear in an evidence ledger with a stable ID, claim state, evidence source, and concrete locator. The grounding ledger tracks concept dependencies; the evidence ledger tracks why a statement is allowed to exist.
+
+The canonical definitions live in `contracts/source-snapshot.md`, `contracts/evidence-ledger.md`, `contracts/claim-state.md`, and `contracts/grounding-ledger.md`. Each Skill vendors those files into its own `references/` directory so the Skill remains independently distributable.
+
+### 9.4 Claim state vocabulary
 
 All article-producing Skills should use the same internal state vocabulary:
 
@@ -509,7 +517,7 @@ All article-producing Skills should use the same internal state vocabulary:
 
 The labels may remain internal, but the meaning must survive in prose.
 
-### 9.4 Artifact naming
+### 9.5 Artifact naming
 
 The default local state layout is:
 
@@ -616,6 +624,14 @@ Interactive beat workflows must append only accepted content and re-read the out
 
 The repository must contain no absolute local paths, credentials, unpublished source material, or user-specific raw voice corpus.
 
+### FR-16: Source snapshot integrity
+
+Shape must emit a complete SHA-256 source manifest. Beats must compare it with the current source and block stale input. Reports must state whether the comparison ran.
+
+### FR-17: Standalone contract distribution
+
+Every Skill must carry synchronized copies of the public contracts it needs in its own `references/` directory. A Skill copied alone must not depend on a parent repository path.
+
 ---
 
 ## 12. User flows
@@ -699,6 +715,8 @@ Must contain:
 - approved structure;
 - grounded concepts;
 - evidence references;
+- complete SHA-256 source snapshot manifest;
+- evidence ledger mapping claims to sources and locators;
 - missing material;
 - out-of-scope list;
 - format decisions.
@@ -874,6 +892,12 @@ bubblevan-blog-skills/
 │   └── stop-slop/
 ├── templates/
 │   └── bubblevan-blog-config.example.md
+├── contracts/
+│   ├── claim-state.md
+│   ├── evidence-ledger.md
+│   ├── grounding-ledger.md
+│   └── source-snapshot.md
+├── tests/
 ├── evals/
 ├── scripts/
 ├── README.md
@@ -881,7 +905,7 @@ bubblevan-blog-skills/
 └── PRD.md
 ```
 
-Every Skill remains self-contained. Shared artifacts should be referenced by contract, not by a deep chain of cross-Skill file paths.
+Every Skill remains self-contained. Shared artifacts should be referenced by contract, not by a deep chain of cross-Skill file paths. The canonical contracts are synchronized into each Skill's `references/` directory by `scripts/sync_contracts.py`.
 
 ### 16.2 Installation modes
 
@@ -917,7 +941,7 @@ blog-draft
 blog-editor
 ```
 
-Also implement the shared `claim-state` and `grounding-ledger` contracts, fixture tests, source immutability checks, and the Hugo front matter adapter. Run the path on one real old raw-material set from the target blog. The alpha gate is evidence that Shape + Beats improve ordering and preserve facts compared with the v0.1 writer flow.
+Also implement the shared `claim-state`, `grounding-ledger`, `source-snapshot`, and `evidence-ledger` contracts, vendored contract synchronization, fixture tests, source immutability checks, and the Hugo front matter adapter. Run the path on one real old raw-material set from the target blog. The alpha gate is evidence that Shape + Beats improve ordering and preserve facts compared with the v0.1 writer flow.
 
 ### 17.2 v0.2-beta: add acquisition and routing
 

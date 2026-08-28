@@ -39,7 +39,7 @@ The repository contains both older and newer articles. Preserve the schema of th
 
 - `state_dir`: `TODO: an ignored path outside the public Skill Pack`
 - `voice_profile`: `${state_dir}/voice-profile.md`
-- `topic_map`: `${state_dir}/topic-map.md`
+- `content_map`: `${state_dir}/content-map.md`
 - `research_dir`: `${state_dir}/research/`
 
 Add the state directory to the target blog's `.gitignore` if it contains private notes or an unredacted voice profile.

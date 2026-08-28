@@ -58,10 +58,15 @@ bubblevan-blog-skills/
 │   └── bubblevan-blog-config.example.md
 ├── contracts/
 │   ├── claim-state.md
-│   └── grounding-ledger.md
+│   ├── evidence-ledger.md
+│   ├── grounding-ledger.md
+│   └── source-snapshot.md
 ├── tests/
 │   ├── fixtures/writing-shape/
-│   └── validate_contracts.py
+│   ├── validate_contracts.py
+│   └── validate_repo.py
+├── scripts/
+│   └── sync_contracts.py
 ├── README.md
 ├── DESIGN.md
 └── LICENSE

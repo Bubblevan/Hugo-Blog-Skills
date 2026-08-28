@@ -2,6 +2,8 @@
 
 The grounding ledger tracks the reader's knowledge path. It is shared by `writing-shape` and `writing-beats`; it is not a prose outline.
 
+Claim-level statements in this ledger must use the mappings defined by [evidence-ledger.md](./evidence-ledger.md). The grounding ledger explains concept dependencies; the evidence ledger explains why a statement is allowed to exist.
+
 ## Required fields
 
 | Field | Meaning |

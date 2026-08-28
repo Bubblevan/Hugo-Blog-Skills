@@ -50,9 +50,10 @@ From the repository root:
 
 ```text
 python tests/validate_contracts.py
+python tests/validate_repo.py
 ```
 
-The check validates the `writing-shape` metadata, required contracts, a representative shape artifact, all five claim states, and the immutability hash of the raw-material fixture.
+The first check validates the alpha contracts, a representative shape artifact, all five claim states, and the immutability hash of the raw-material fixture. The second traverses every Skill, checks metadata/references/openai metadata/privacy, and uses `skills-ref validate` when that command is installed.
 
 ## License
 

@@ -14,12 +14,13 @@ Transform raw material into a separate, reviewable shape artifact. Shape answers
 - Require an explicit raw-material path or an approved research/topic artifact.
 - Treat any optional `content-map.md` entry as context, not as evidence.
 - Choose a separate output path, normally `shape/<slug>.md` in the target blog's local state.
+- Read the vendored contracts in `references/claim-state.md`, `references/grounding-ledger.md`, and `references/evidence-ledger.md` before creating the artifact.
 
 If the input or configuration is missing, stop and report the missing prerequisite. Do not silently scan an unrelated directory or infer the site's schema.
 
 ## Workflow
 
-1. Snapshot the source file tree and hashes. Read the entire input pile before proposing structure. Never write into the source directory.
+1. Snapshot the complete source file tree with a SHA-256 manifest. Read the entire input pile before proposing structure. Never write into the source directory.
 2. Extract an evidence inventory: observed events, commands, code identifiers, results, citations, interpretations, choices, plans, and unknowns. Preserve exact technical tokens.
 3. State the reader's likely prerequisites and the one reader problem the article will solve. Mark assumptions that still need author confirmation.
 4. Propose 2-3 candidate openings with distinct theses. For each, state the anchor evidence, reader promise, and risk of overclaiming.
@@ -27,8 +28,8 @@ If the input or configuration is missing, stop and report the missing prerequisi
 6. Record grounded concepts separately from concepts that the article would introduce. Do not add a concept merely because it would make the outline sound complete.
 7. Record format decisions (prose, list, table, callout, diagram, or code) and why each format serves the evidence.
 8. Ask for approval of the article path when the user has not already approved it. Before writing the artifact, re-read the input and the output path.
-9. Write or update only the separate shape artifact using the contract in [shape-artifact.md](references/shape-artifact.md). Preserve prior approved decisions during incremental edits.
-10. Re-read the complete artifact, compare the source tree/hash snapshot, and report unresolved gaps and checks actually run.
+9. Write or update only the separate shape artifact using the contract in [shape-artifact.md](references/shape-artifact.md). Include the complete source manifest and evidence ledger. Preserve prior approved decisions during incremental edits.
+10. Re-read the complete artifact, compare the complete source manifest with the current source, and report unresolved gaps and checks actually run.
 
 ## Shape versus beats
 
@@ -56,7 +57,8 @@ Return:
 
 - the shape artifact path;
 - the approved or pending thesis and structure;
-- the source snapshot/check result;
+- the complete source snapshot manifest and consistency check result;
+- the evidence ledger mapping claims to source locators;
 - unresolved evidence gaps and author decisions needed;
 - the next recommended Skill: `writing-beats` after approval.
 

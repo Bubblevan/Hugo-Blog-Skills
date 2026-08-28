@@ -33,9 +33,25 @@ def check_required_contracts() -> None:
     for relative in (
         "contracts/claim-state.md",
         "contracts/grounding-ledger.md",
+        "contracts/source-snapshot.md",
+        "contracts/evidence-ledger.md",
         "skills/writing-shape/references/shape-artifact.md",
     ):
         assert (ROOT / relative).is_file(), f"missing contract: {relative}"
+
+
+def check_vendored_contracts() -> None:
+    source_contracts = sorted((ROOT / "contracts").glob("*.md"))
+    for skill_dir in sorted((ROOT / "skills").iterdir()):
+        if not skill_dir.is_dir():
+            continue
+        refs = skill_dir / "references"
+        for source in source_contracts:
+            vendored = refs / source.name
+            assert vendored.is_file(), f"{skill_dir.name} missing {source.name}"
+            assert vendored.read_bytes() == source.read_bytes(), (
+                f"vendored contract is stale: {vendored}"
+            )
 
 
 def check_shape_fixture() -> None:
@@ -45,7 +61,9 @@ def check_shape_fixture() -> None:
         "## Thesis",
         "## Audience prerequisites",
         "## Candidate openings",
+        "## Source snapshot",
         "## Approved structure",
+        "## Evidence ledger",
         "## Grounded concepts",
         "## New concepts to ground later",
         "## Missing material",
@@ -56,6 +74,12 @@ def check_shape_fixture() -> None:
         assert heading in shape, f"shape fixture lacks {heading}"
     for state in ("verified", "inferred", "chosen", "planned", "unknown"):
         assert state in shape, f"shape fixture does not exercise claim state {state}"
+    digest_rows = re.findall(r"\| raw-material\.md \| ([0-9a-f]{64}) \|", shape)
+    assert len(digest_rows) == 1, "shape fixture must contain one full source digest"
+    assert digest_rows[0] == hashlib.sha256(
+        (FIXTURE / "raw-material.md").read_bytes()
+    ).hexdigest()
+    assert len(re.findall(r"\| C\d+ \|", shape)) >= 5
 
 
 def check_source_immutability_fixture() -> None:
@@ -71,6 +95,7 @@ def check_source_immutability_fixture() -> None:
 def main() -> None:
     check_skill_metadata()
     check_required_contracts()
+    check_vendored_contracts()
     check_shape_fixture()
     check_source_immutability_fixture()
     print("alpha contract checks passed")
