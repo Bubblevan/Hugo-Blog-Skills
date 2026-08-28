@@ -105,7 +105,7 @@ def _article_derivation_detail(shape_text: str) -> str:
     match = re.search(r"derivation_detail\s*:\s*(low|medium|high)", section, re.IGNORECASE)
     if match:
         return match.group(1).lower()
-    if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", section, re.IGNORECASE):
+    if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", section, re.IGNORECASE) or re.search(r"knowledge\s+policy\s*:\s*high\b", section, re.IGNORECASE):
         return "high"
     return ""
 

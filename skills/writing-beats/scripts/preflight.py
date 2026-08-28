@@ -172,7 +172,7 @@ def parse_shape(shape_path: Path) -> ShapeContract:
     claim_refs = frozenset(re.findall(r"\bC\d+\b", _section(text, "Approved structure")))
     intent = _section(text, "Article intent")
     detail_match = re.search(r"derivation_detail\s*:\s*(low|medium|high)", intent, re.IGNORECASE)
-    detail = detail_match.group(1).lower() if detail_match else "high" if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", intent, re.IGNORECASE) else ""
+    detail = detail_match.group(1).lower() if detail_match else "high" if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", intent, re.IGNORECASE) or re.search(r"knowledge\s+policy\s*:\s*high\b", intent, re.IGNORECASE) else ""
     return ShapeContract(status, macro_sections, frozenset(grounded), evidence_ids, claim_refs, detail)
 
 
