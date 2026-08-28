@@ -16,10 +16,12 @@ REQUIRED_NEW_SKILLS = {
         "scripts/beat_transition.py",
         "references/beat-artifact.md",
         "references/rich-payload.md",
+        "references/teaching-obligations.md",
     ),
     "blog-draft": (
         "scripts/assemble_draft.py",
         "references/draft-artifact.md",
+        "references/teaching-obligations.md",
     ),
     "blog-editor": (
         "scripts/prose_metrics.py",

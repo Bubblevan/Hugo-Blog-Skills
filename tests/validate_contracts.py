@@ -38,6 +38,7 @@ def check_required_contracts() -> None:
         "contracts/article-intent.md",
         "contracts/author-anchor.md",
         "contracts/rich-payload.md",
+        "contracts/teaching-obligations.md",
         "skills/writing-shape/references/shape-artifact.md",
     ):
         assert (ROOT / relative).is_file(), f"missing contract: {relative}"

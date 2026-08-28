@@ -57,6 +57,7 @@ Use when the reader already has the prerequisite knowledge and the article shoul
 - Intent must be selected or confirmed before Shape is approved.
 - The agent must not silently switch modes because a shorter article is easier to write.
 - `accumulation-note` may keep detailed derivations, equations, background review, and self-check questions.
+- When `derivation_detail` is `high`, Shape must declare per-Beat teaching obligations and Beats must satisfy them. This is executable policy, not a suggestion to write more prose.
 - `project-recap` must serve the author's recorded experience; it must not invent a failure, motivation, or experiment.
 - `distilled-essay` may compress already-grounded concepts, but compression must not remove the evidence or dependency needed for the argument.
 - `conclusion_required: false` means no generic conclusion is needed; the article may still end with current state, limitations, or next action.

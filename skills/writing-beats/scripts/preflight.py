@@ -23,6 +23,7 @@ class BeatPlan:
     format: str = ""
     required_payload: tuple[str, ...] = ()
     author_anchor: str = ""
+    teaching_obligations: tuple[str, ...] = ()
 
     @property
     def number(self) -> int | str:
@@ -44,6 +45,7 @@ class ShapeContract:
     grounded: frozenset[str]
     evidence_ids: frozenset[str]
     claim_refs: frozenset[str]
+    derivation_detail: str = ""
 
     @property
     def sections(self) -> tuple[BeatPlan, ...]:
@@ -78,7 +80,7 @@ def _fields(body: str) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in body.splitlines():
         match = re.match(
-            r"^-\s*(depends_on|introduces|evidence references|format|required payload|author anchor):\s*(.*)$",
+            r"^-\s*(depends_on|introduces|evidence references|format|required payload|author anchor|teaching obligations):\s*(.*)$",
             line.strip(),
             re.IGNORECASE,
         )
@@ -100,6 +102,11 @@ def _beat_plan(beat_id: str, title: str, body: str) -> BeatPlan:
         author_anchor=(
             "" if fields.get("author anchor", "").split("|", 1)[0].strip().lower() in {"", "none", "n/a"}
             else fields.get("author anchor", "").split("|", 1)[0].strip()
+        ),
+        teaching_obligations=tuple(
+            item.strip().lower().replace("-", "_").replace(" ", "_")
+            for item in re.split(r"[,;]", fields.get("teaching obligations", ""))
+            if item.strip().lower().replace("-", "_").replace(" ", "_") in {"derive", "intuition", "consequence", "worked_example"}
         ),
     )
 
@@ -163,7 +170,10 @@ def parse_shape(shape_path: Path) -> ShapeContract:
     evidence = _section(text, "Evidence ledger")
     evidence_ids = frozenset(re.findall(r"^\|\s*(C\d+)\s*\|", evidence, re.MULTILINE))
     claim_refs = frozenset(re.findall(r"\bC\d+\b", _section(text, "Approved structure")))
-    return ShapeContract(status, macro_sections, frozenset(grounded), evidence_ids, claim_refs)
+    intent = _section(text, "Article intent")
+    detail_match = re.search(r"derivation_detail\s*:\s*(low|medium|high)", intent, re.IGNORECASE)
+    detail = detail_match.group(1).lower() if detail_match else "high" if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", intent, re.IGNORECASE) else ""
+    return ShapeContract(status, macro_sections, frozenset(grounded), evidence_ids, claim_refs, detail)
 
 
 def _has_cycle(sections: tuple[BeatPlan, ...]) -> bool:
@@ -224,6 +234,17 @@ def preflight(shape_path: Path, source_root: Path) -> PreflightResult:
             "Shape format promises payload without declaring required payload: " + ", ".join(undeclared),
             shape,
         )
+    if shape.derivation_detail == "high":
+        missing_teaching_plan = [
+            beat.beat_id for beat in shape.sections
+            if "equations" in _required_from_format(beat) and not beat.teaching_obligations
+        ]
+        if missing_teaching_plan:
+            return PreflightResult(
+                "BLOCKED_MISSING_TEACHING_PLAN",
+                "High-derivation equation Beats need teaching obligations: " + ", ".join(missing_teaching_plan),
+                shape,
+            )
     if any(not macro.beats for macro in shape.macro_sections):
         return PreflightResult("BLOCKED_INVALID_SHAPE", "Every Macro Section must contain at least one Beat.", shape)
     if _has_cycle(shape.sections):

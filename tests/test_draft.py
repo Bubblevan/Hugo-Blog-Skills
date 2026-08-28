@@ -166,3 +166,60 @@ def test_accumulation_note_blocks_when_rich_payload_is_stripped() -> None:
         with pytest.raises(DraftBlocked) as error:
             assemble_draft(shape, copied_beats, source, config, output, frontmatter)
         assert error.value.code == "BLOCKED_MISSING_PAYLOAD"
+
+
+def test_supporting_source_fragments_stay_in_report_sidecar() -> None:
+    shape, beats, source, config, frontmatter = run_fixture("cs336-lecture")
+    with TemporaryDirectory() as directory:
+        copied_shape = Path(directory) / "shape.md"
+        copied_beats = Path(directory) / "beats.md"
+        copied_shape.write_text(
+            shape.read_text(encoding="utf-8").replace("| citations | 3 | yes |", "| source fragments | 1 | yes | C01 |\n| citations | 3 | yes |"),
+            encoding="utf-8",
+        )
+        copied_beats.write_text(
+            beats.read_text(encoding="utf-8").replace(
+                "### Evidence references\n\n| id | inherited state |",
+                "### Source fragments\n\n- source: official-notes.md\n  locator: paragraph 1\n  content: supporting fragment kept out of article prose\n\n### Evidence references\n\n| id | inherited state |",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        output = Path(directory) / "draft.md"
+        report = assemble_draft(copied_shape, copied_beats, source, config, output, frontmatter)
+        rendered = output.read_text(encoding="utf-8")
+        assert "supporting fragment kept out of article prose" not in rendered
+        assert any(item["type"] == "source_fragments" and item["content"] == "supporting fragment kept out of article prose" for item in report["payload_provenance"])
+        assert report["content_retention"]["source_fragments"]["status"] == "preserved"
+
+
+def test_swiglu_teaching_obligations_are_enforced() -> None:
+    root = ROOT / "tests" / "fixtures" / "teaching"
+    frontmatter = json.loads((root / "frontmatter.json").read_text(encoding="utf-8"))
+    output = root / "_test-output.md"
+    try:
+        report = assemble_draft(root / "shape.md", root / "beats-good.md", root / "source.md", root / "blog-config.md", output, frontmatter)
+        rendered = output.read_text(encoding="utf-8")
+        assert report["preflight"] == "PASS"
+        assert all(formula in rendered for formula in ("8d^2", "3dm", "m = 8d/3"))
+        with pytest.raises(DraftBlocked, match="teaching obligation") as error:
+            assemble_draft(root / "shape.md", root / "beats-bad.md", root / "source.md", root / "blog-config.md", output, frontmatter)
+        assert error.value.code == "BLOCKED_MISSING_TEACHING_OBLIGATION"
+    finally:
+        output.unlink(missing_ok=True)
+
+
+def test_checklist_does_not_count_as_answered_self_test() -> None:
+    shape, beats, source, config, frontmatter = run_fixture("cs336-lecture")
+    with TemporaryDirectory() as directory:
+        copied_beats = Path(directory) / "beats.md"
+        stripped = re.sub(
+            r"^### Self-test\s*$[\s\S]*?(?=^### |\Z)",
+            "",
+            beats.read_text(encoding="utf-8"),
+            flags=re.MULTILINE,
+        )
+        copied_beats.write_text(stripped, encoding="utf-8")
+        with pytest.raises(DraftBlocked) as error:
+            assemble_draft(shape, copied_beats, source, config, Path(directory) / "draft.md", frontmatter)
+        assert error.value.code == "BLOCKED_CONTENT_RETENTION"

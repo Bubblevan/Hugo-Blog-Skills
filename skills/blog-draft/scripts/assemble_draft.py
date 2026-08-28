@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 
@@ -31,6 +31,8 @@ class Beat:
     author_anchor: str
     format: str
     required_payload: tuple[str, ...]
+    teaching_obligations: tuple[str, ...] = ()
+    teaching_coverage: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,7 @@ class Shape:
     snapshot: dict[str, str]
     preservation: dict[str, tuple[int, bool]]
     author_anchors: dict[str, str]
+    derivation_detail: str = ""
 
 
 def _section(text: str, heading: str) -> str:
@@ -97,6 +100,28 @@ def _author_anchors(shape_text: str) -> dict[str, str]:
     return anchors
 
 
+def _article_derivation_detail(shape_text: str) -> str:
+    section = _section(shape_text, "Article intent")
+    match = re.search(r"derivation_detail\s*:\s*(low|medium|high)", section, re.IGNORECASE)
+    if match:
+        return match.group(1).lower()
+    if re.search(r"derivation\s+detail[^\n]*(?:high|detailed)", section, re.IGNORECASE):
+        return "high"
+    return ""
+
+
+def _teaching_obligations(value: str) -> tuple[str, ...]:
+    if not value or value.strip().lower() in {"none", "n/a", "-"}:
+        return ()
+    allowed = {"derive", "intuition", "consequence", "worked_example"}
+    result = []
+    for item in re.split(r"[,;]", value):
+        normalized = item.strip().lower().replace(" ", "_").replace("-", "_")
+        if normalized in allowed:
+            result.append(normalized)
+    return tuple(dict.fromkeys(result))
+
+
 def compute_manifest(source_root: Path) -> dict[str, str]:
     if not source_root.exists():
         raise DraftBlocked("BLOCKED_STALE_SHAPE", "Source root does not exist.")
@@ -143,12 +168,14 @@ def _shape_plans(shape_text: str, macros: tuple[MacroSection, ...]) -> tuple[Bea
             format_match = re.search(r"^-\s*format:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
             required_match = re.search(r"^-\s*required payload:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
             anchor_match = re.search(r"^-\s*author anchor:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+            teaching_match = re.search(r"^-\s*teaching obligations:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
             required = tuple(_normalise_payload_type(item) for item in re.split(r"[,;]", required_match.group(1)) if item.strip()) if required_match and required_match.group(1).strip().lower() not in {"none", "n/a"} else ()
             plans.append(Beat(
                 heading.group(1), heading.group(2).strip(), "planned", "", {}, {}, {},
                 anchor_match.group(1).split("|", 1)[0].strip() if anchor_match else "",
                 format_match.group(1).strip().lower() if format_match else "",
                 required,
+                _teaching_obligations(teaching_match.group(1) if teaching_match else ""),
             ))
         return tuple(plans)
 
@@ -188,7 +215,7 @@ def parse_shape(shape_path: Path) -> Shape:
                 if plan.beat_id == macro.beat_ids[0] and not plan.author_anchor:
                     plans = plans[:index] + (replace(plan, author_anchor=macro.author_anchor),) + plans[index + 1:]
                     break
-    return Shape(macros, plans, evidence_states, _snapshot(text), _preservation_plan(text), _author_anchors(text))
+    return Shape(macros, plans, evidence_states, _snapshot(text), _preservation_plan(text), _author_anchors(text), _article_derivation_detail(text))
 
 
 def _beat_blocks(text: str) -> list[tuple[str, str, str]]:
@@ -204,9 +231,12 @@ def _subsection(body: str, heading: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-def _parse_payload(body: str) -> tuple[dict[str, str], dict[str, str], str]:
+def _parse_payload(body: str) -> tuple[dict[str, str], dict[str, str], str, dict[str, str]]:
     payload: dict[str, str] = {}
-    for heading in ("Explanation", "Equations", "Code", "Examples", "Checklist", "Source fragments"):
+    for heading in (
+        "Explanation", "Equations", "Code", "Examples", "Checklist", "Self-test",
+        "Derivation", "Intuition", "Consequence", "Worked example", "Source fragments",
+    ):
         content = _subsection(body, heading)
         if content:
             payload[_normalise_payload_type(heading)] = content
@@ -219,7 +249,11 @@ def _parse_payload(body: str) -> tuple[dict[str, str], dict[str, str], str]:
         reason_match = re.search(r"^-\s*reason:\s*(.+)$", omission, re.MULTILINE | re.IGNORECASE)
         if type_match and reason_match and reason_match.group(1).strip():
             omissions[_normalise_payload_type(type_match.group(1))] = reason_match.group(1).strip()
-    return payload, omissions, anchor_match.group(1) if anchor_match else ""
+    coverage: dict[str, str] = {}
+    coverage_body = _subsection(body, "Teaching coverage")
+    for obligation, state in re.findall(r"^\s*-\s*(derive|intuition|consequence|worked_example)\s*:\s*(\S+)", coverage_body, re.MULTILINE | re.IGNORECASE):
+        coverage[obligation.lower()] = state.lower()
+    return payload, omissions, anchor_match.group(1) if anchor_match else "", coverage
 
 
 def _payload_entries(beat: Beat, payload_type: str) -> list[dict[str, str]]:
@@ -242,7 +276,7 @@ def _payload_entries(beat: Beat, payload_type: str) -> list[dict[str, str]]:
                 entries.append(current)
             current = {marker.group(1): marker.group(2).strip(), "raw": line.strip()}
             continue
-        field = re.match(r"^\s+(source|locator|content):\s*(.*)$", line)
+        field = re.match(r"^\s+(source|locator|content|question|quick_answer|derivation|evidence|status|unresolved_reason):\s*(.*)$", line)
         if field and current is not None:
             current[field.group(1)] = field.group(2).strip()
             current["raw"] += "\n" + line.strip()
@@ -262,7 +296,15 @@ def _payload_entries(beat: Beat, payload_type: str) -> list[dict[str, str]]:
 
 
 def _entry_content(entry: dict[str, str]) -> str:
-    return entry.get("content", "").strip()
+    content = entry.get("content", "").strip()
+    if content:
+        return content
+    parts = []
+    for key, label in (("question", ""), ("quick_answer", ""), ("derivation", "")):
+        value = entry.get(key, "").strip()
+        if value:
+            parts.append(value)
+    return "\n".join(parts).strip()
 
 
 def _looks_like_formula(value: str) -> bool:
@@ -282,12 +324,12 @@ def _render_equation_content(content: str) -> str:
     return re.sub(r"`([^`]+)`", lambda match: "$" + match.group(1).strip() + "$", content)
 
 
-def _payload_provenance(beats: tuple[Beat, ...]) -> list[dict[str, str]]:
+def _payload_provenance(beats: tuple[Beat, ...], shape: Shape) -> list[dict[str, str]]:
     manifest: list[dict[str, str]] = []
     for beat in beats:
         for payload_type in beat.payload:
             for entry in _payload_entries(beat, payload_type):
-                manifest.append({
+                item = {
                     "beat": beat.beat_id,
                     "type": payload_type,
                     "id": entry.get("id", ""),
@@ -295,7 +337,11 @@ def _payload_provenance(beats: tuple[Beat, ...]) -> list[dict[str, str]]:
                     "locator": entry.get("locator", ""),
                     "content": _entry_content(entry),
                     "raw": entry.get("raw", ""),
-                })
+                }
+                for key in ("question", "quick_answer", "derivation", "evidence", "status", "unresolved_reason"):
+                    if entry.get(key):
+                        item[key] = entry[key]
+                manifest.append(item)
         if beat.author_anchor:
             manifest.append({
                 "beat": beat.beat_id,
@@ -303,7 +349,7 @@ def _payload_provenance(beats: tuple[Beat, ...]) -> list[dict[str, str]]:
                 "id": beat.author_anchor,
                 "source": "",
                 "locator": "",
-                "content": "",
+                "content": shape.author_anchors.get(beat.author_anchor, ""),
                 "raw": beat.author_anchor,
             })
     return manifest
@@ -322,11 +368,11 @@ def parse_beats(beats_path: Path) -> tuple[Beat, ...]:
             claim_id: state.lower()
             for claim_id, state in re.findall(r"^\|\s*(C\d+)\s*\|\s*(verified|inferred|chosen|planned|unknown)\s*\|", evidence_body, re.MULTILINE | re.IGNORECASE)
         }
-        payload, omissions, author_anchor = _parse_payload(body)
+        payload, omissions, author_anchor, teaching_coverage = _parse_payload(body)
         format_match = re.search(r"^-\s*format:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
         required_match = re.search(r"^-\s*required payload:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
         required = tuple(_normalise_payload_type(item) for item in re.split(r"[,;]", required_match.group(1)) if item.strip()) if required_match and required_match.group(1).strip().lower() not in {"none", "n/a"} else ()
-        beats.append(Beat(beat_id, title, status, narrative, evidence_states, payload, omissions, author_anchor, format_match.group(1).strip().lower() if format_match else "", required))
+        beats.append(Beat(beat_id, title, status, narrative, evidence_states, payload, omissions, author_anchor, format_match.group(1).strip().lower() if format_match else "", required, (), teaching_coverage))
     return tuple(beats)
 
 
@@ -358,6 +404,37 @@ def _format_payload_requirements(beat: Beat) -> set[str]:
     return requirements
 
 
+_TEACHING_SECTIONS = {
+    "derive": "derivation",
+    "intuition": "intuition",
+    "consequence": "consequence",
+    "worked_example": "worked_example",
+}
+
+
+def _validate_teaching_obligations(shape: Shape, beat: Beat, planned: Beat) -> None:
+    obligations = planned.teaching_obligations
+    if shape.derivation_detail == "high" and "equations" in _format_payload_requirements(planned) and not obligations:
+        raise DraftBlocked(
+            "BLOCKED_MISSING_TEACHING_PLAN",
+            f"Beat {beat.beat_id} carries equations in a high-derivation article but declares no teaching obligations.",
+        )
+    if not obligations:
+        return
+    for obligation in obligations:
+        section = _TEACHING_SECTIONS[obligation]
+        if not beat.payload.get(section, "").strip():
+            raise DraftBlocked(
+                "BLOCKED_MISSING_TEACHING_OBLIGATION",
+                f"Beat {beat.beat_id} is missing teaching obligation '{obligation}' ({section} section).",
+            )
+        if beat.teaching_coverage.get(obligation) != "satisfied":
+            raise DraftBlocked(
+                "BLOCKED_MISSING_TEACHING_OBLIGATION",
+                f"Beat {beat.beat_id} does not mark teaching obligation '{obligation}' as satisfied.",
+            )
+
+
 def _validate_beat_payload(shape: Shape, beat: Beat) -> None:
     planned = next(item for item in shape.beats if item.beat_id == beat.beat_id)
     required = _format_payload_requirements(planned)
@@ -372,6 +449,27 @@ def _validate_beat_payload(shape: Shape, beat: Beat) -> None:
             "BLOCKED_MISSING_AUTHOR_ANCHOR",
             f"Beat {beat.beat_id} must carry author anchor {planned.author_anchor}.",
         )
+    if planned.author_anchor:
+        anchor_content = shape.author_anchors.get(planned.author_anchor, "")
+        integrated = beat.narrative + "\n" + beat.payload.get("explanation", "")
+        if not anchor_content or anchor_content not in integrated:
+            raise DraftBlocked(
+                "BLOCKED_UNINTEGRATED_AUTHOR_ANCHOR",
+                f"Beat {beat.beat_id} must integrate author anchor {planned.author_anchor} into Narrative or Explanation.",
+            )
+    _validate_teaching_obligations(shape, beat, planned)
+    if "self_test_items" in shape.preservation:
+        entries = _payload_entries(beat, "self_test")
+        for entry in entries:
+            state = entry.get("status", "").lower()
+            if not entry.get("question", "").strip():
+                raise DraftBlocked("BLOCKED_UNANSWERED_SELF_TEST", f"Beat {beat.beat_id} contains a self-test without a question.")
+            if state == "answered" and not (entry.get("quick_answer", "").strip() or entry.get("derivation", "").strip()):
+                raise DraftBlocked("BLOCKED_UNANSWERED_SELF_TEST", f"Self-test {entry.get('id', '?')} has no answer.")
+            if state == "unresolved" and not entry.get("unresolved_reason", "").strip():
+                raise DraftBlocked("BLOCKED_UNANSWERED_SELF_TEST", f"Self-test {entry.get('id', '?')} must explain why it is unresolved.")
+            if state not in {"answered", "unresolved"}:
+                raise DraftBlocked("BLOCKED_UNANSWERED_SELF_TEST", f"Self-test {entry.get('id', '?')} must be answered or explicitly unresolved.")
 
 
 def _payload_count(beat: Beat, payload_type: str) -> int:
@@ -379,21 +477,23 @@ def _payload_count(beat: Beat, payload_type: str) -> int:
 
 
 def _rendered_payload_count(rendered: str, payload_type: str, beats: tuple[Beat, ...], shape: Shape) -> int:
-    if payload_type in {"equations", "code", "examples", "checklist", "self_test_items", "source_fragments"}:
-        canonical = "checklist" if payload_type == "self_test_items" else payload_type
-        return sum(
-            1
-            for beat in beats
-            for entry in _payload_entries(beat, canonical)
-            if _entry_content(entry)
-            and (
-                _render_equation_content(_entry_content(entry))
-                if canonical == "equations"
-                else _entry_content(entry)
-            ) in rendered
-        )
+    if payload_type in {"equations", "code", "examples", "checklist", "self_test_items", "self_test", "source_fragments"}:
+        if payload_type == "source_fragments":
+            return 0
+        canonical = "self_test" if payload_type == "self_test_items" else payload_type
+        count = 0
+        for beat in beats:
+            for entry in _payload_entries(beat, canonical):
+                if canonical == "self_test":
+                    answer = entry.get("quick_answer", "").strip() or entry.get("derivation", "").strip()
+                    present = bool(entry.get("question", "").strip() and answer and entry["question"].strip() in rendered and answer in rendered)
+                else:
+                    content = _entry_content(entry)
+                    present = bool(content and (_render_equation_content(content) if canonical == "equations" else content) in rendered)
+                count += int(present)
+        return count
     if payload_type == "author_anchors":
-        return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in rendered)
+        return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in (beat.narrative + "\n" + beat.payload.get("explanation", "")))
     if payload_type == "citations":
         return len({claim_id for beat in beats for claim_id in beat.evidence_states})
     return sum(_payload_count(beat, payload_type) for beat in beats)
@@ -405,37 +505,55 @@ def _retention_report(shape: Shape, beats: tuple[Beat, ...], rendered: str) -> d
         normalized = payload_type
         rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
         omitted = sum(1 for beat in beats if normalized in beat.omissions)
-        status = "preserved" if rendered_count >= planned else "explicitly_omitted" if rendered_count + omitted >= planned else "incomplete"
+        sidecar_count = sum(1 for item in _payload_provenance(beats, shape) if item["type"] == normalized or (normalized == "self_test_items" and item["type"] == "self_test"))
+        if normalized == "source_fragments":
+            status = "preserved" if sidecar_count >= planned else "explicitly_omitted" if sidecar_count + omitted >= planned else "incomplete"
+        elif normalized == "self_test_items":
+            answered = sum(1 for beat in beats for entry in _payload_entries(beat, "self_test") if entry.get("status", "").lower() == "answered")
+            unresolved = sum(1 for beat in beats for entry in _payload_entries(beat, "self_test") if entry.get("status", "").lower() == "unresolved")
+            status = "preserved" if answered >= planned else "explicitly_unresolved" if answered + unresolved >= planned else "incomplete"
+        else:
+            answered = unresolved = 0
+            status = "preserved" if rendered_count >= planned else "explicitly_omitted" if rendered_count + omitted >= planned else "incomplete"
         report[normalized] = {
             "planned": planned,
             "rendered": rendered_count,
+            "sidecar": sidecar_count,
             "explicitly_omitted": omitted,
             "required": required,
             "status": status,
         }
-        if required and rendered_count + omitted < planned:
+        covered = sidecar_count if normalized == "source_fragments" else answered + unresolved if normalized == "self_test_items" else rendered_count
+        if required and covered + omitted < planned:
             raise DraftBlocked(
                 "BLOCKED_CONTENT_RETENTION",
-                f"Preservation plan requires {planned} {normalized}, but only {rendered_count} rendered and {omitted} explicitly omitted.",
+                f"Preservation plan requires {planned} {normalized}, but only {covered} preserved and {omitted} explicitly omitted.",
             )
     return report
 
 
 def _render_beat(beat: Beat, shape: Shape) -> str:
     chunks = [beat.narrative.strip()]
-    for payload_type in ("explanation", "equations", "code", "examples", "checklist", "source_fragments"):
+    for payload_type in ("explanation", "equations", "code", "examples", "checklist", "self_test", "derivation", "intuition", "consequence", "worked_example"):
         entries = _payload_entries(beat, payload_type)
         if entries:
             if payload_type == "code":
                 chunks.append("\n\n".join(entry.get("raw", "").strip() for entry in entries))
             elif payload_type == "equations":
                 chunks.append("\n\n".join(_render_equation_content(_entry_content(entry)) for entry in entries if _entry_content(entry)))
+            elif payload_type == "self_test":
+                for entry in entries:
+                    question = entry.get("question", "").strip()
+                    answer = entry.get("quick_answer", "").strip()
+                    derivation = entry.get("derivation", "").strip()
+                    if entry.get("status", "").lower() == "unresolved":
+                        chunks.append(f"**Self-test (unresolved):** {question}\n\n**Reason:** {entry.get('unresolved_reason', '').strip()}")
+                    else:
+                        answer_text = answer or derivation
+                        detail = f"\n\n{derivation}" if answer and derivation else ""
+                        chunks.append(f"**Self-test:** {question}\n\n**Quick answer:** {answer_text}{detail}")
             else:
                 chunks.append("\n\n".join(_entry_content(entry) for entry in entries if _entry_content(entry)))
-    if beat.author_anchor:
-        content = shape.author_anchors.get(beat.author_anchor, "")
-        if content:
-            chunks.append(f"> {content}")
     return "\n\n".join(chunk for chunk in chunks if chunk)
 
 
@@ -499,7 +617,7 @@ def assemble_draft(shape_path: Path, beats_path: Path, source_root: Path, config
         "preflight": "PASS",
         "checks": ["approved_shape", "fresh_source_snapshot", "one_completed_beat_per_planned_beat", "shape_beat_order_match", "evidence_state_inheritance", "content_retention", "hugo_schema_resolved"],
         "content_retention": retention,
-        "payload_provenance": _payload_provenance(beats),
+        "payload_provenance": _payload_provenance(beats, shape),
         "unresolved_items": [],
         "recommended_next_skill": "blog-editor",
     }

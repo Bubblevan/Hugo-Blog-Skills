@@ -15,6 +15,7 @@ description: Walk through a technical article one grounded beat at a time, using
   - `evidence-ledger.md`
   - `source-snapshot.md`
   - `rich-payload.md`
+  - `teaching-obligations.md`
 - Read [beat-artifact.md](references/beat-artifact.md) before creating or updating a beat artifact.
 
 ## Pre-flight checks (must all pass before any beat)
@@ -26,6 +27,8 @@ description: Walk through a technical article one grounded beat at a time, using
 3. **Evidence ledger completeness:** Verify that every claim reference used by the approved structure has a corresponding row in the evidence ledger. Report missing IDs and STOP.
 
 4. **Grounding validation:** Verify that Beat concept dependencies are internally consistent and contain no circular dependencies. If invalid, STOP.
+
+5. **Teaching plan validation:** When Article Intent declares `derivation_detail: high`, every equation Beat must declare teaching obligations in Shape. Do not treat “write more detail” as a completed obligation.
 
 Do not write, append, or modify a beat artifact before all four checks pass. Use the deterministic scripts for checks that can be computed; do not ask an LLM to decide whether two hashes match.
 
@@ -39,7 +42,7 @@ Do not write, append, or modify a beat artifact before all four checks pass. Use
 
 4. **Propose the next beat:** Show only the next approved Beat, its Macro Section, and a short description; ask the user to confirm it. Do not offer later Beats as alternatives and do not silently reorder the Shape.
 
-5. **Write exactly one beat:** State what the reader knows before the Beat, introduce exactly one new grounded concept, reference evidence ledger IDs, and carry every payload required by the Shape format. Use as much explanation as that conceptual transition requires; do not enforce a fixed paragraph count. Preserve equations, code, examples, checklists, source fragments, and the declared Author Anchor, or record an explicit omission with a reason. Mark the Beat `ready_for_review`.
+5. **Write exactly one beat:** State what the reader knows before the Beat, introduce exactly one new grounded concept, reference evidence ledger IDs, and carry every payload required by the Shape format. For each teaching obligation, fill its matching section and record `satisfied` in `Teaching coverage`; a checklist question is not an answered self-test. Use as much explanation as that conceptual transition requires; do not enforce a fixed paragraph count. Preserve equations, code, examples, checklists, answered self-tests, source fragments, and the declared Author Anchor, or record an explicit omission with a reason. Mark the Beat `ready_for_review`.
 
 6. **Wait for user approval:** Do not proceed to another beat without explicit approval. After approval, mark only that beat `[x] done`, update the grounding ledger with its newly introduced concept and dependencies, then return to reachability.
 

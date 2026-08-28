@@ -1,0 +1,1 @@
+The ordinary two-matrix FFN has parameter count 8d^2 when its hidden width is 4d. A gated three-projection block with width m has parameter count 3dm. Matching the budgets gives 3dm = 8d^2 and therefore m = 8d/3. The gate changes the computation while preserving the comparison basis.

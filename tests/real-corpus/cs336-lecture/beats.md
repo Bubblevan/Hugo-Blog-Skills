@@ -83,6 +83,8 @@ kv_index = query_head // group_size
 
 作者明确不把 ChatGPT 摘要中“RMSNorm 保证训练稳定”的说法写成事实。这个限制是本文的选择，不是一次已经完成的 RMSNorm 实验。
 
+I want to explain the K/V sharing mechanism, then record the serving implication without claiming a universal quality result.
+
 ### Evidence references
 
 | id | inherited state |
@@ -92,6 +94,14 @@ kv_index = query_head // group_size
 ### Checklist
 
 - [ ] Can I explain why fewer key/value heads reduce cache traffic without claiming quality is unchanged?
+
+### Self-test
+
+- id: Q01
+  question: Can I explain why fewer key/value heads reduce cache traffic without claiming quality is unchanged?
+  quick_answer: Fewer K/V heads reduce the stored and transmitted K/V quantity; this fixture does not establish unchanged quality.
+  evidence: C03
+  status: answered
 
 ### Author anchor
 
