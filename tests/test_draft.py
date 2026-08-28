@@ -21,6 +21,7 @@ from assemble_draft import (  # noqa: E402
     assemble_draft,
     parse_shape,
     preflight,
+    _render_equation_content,
 )
 
 
@@ -223,3 +224,8 @@ def test_checklist_does_not_count_as_answered_self_test() -> None:
         with pytest.raises(DraftBlocked) as error:
             assemble_draft(shape, copied_beats, source, config, Path(directory) / "draft.md", frontmatter)
         assert error.value.code == "BLOCKED_CONTENT_RETENTION"
+
+
+def test_equation_renderer_normalizes_latex_delimiters_for_hugo() -> None:
+    assert _render_equation_content(r"\[x = y\]") == "$$\nx = y\n$$"
+    assert _render_equation_content(r"\(x + y\)") == "$x + y$"

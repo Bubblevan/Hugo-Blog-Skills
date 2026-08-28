@@ -314,8 +314,16 @@ def _looks_like_formula(value: str) -> bool:
 def _render_equation_content(content: str) -> str:
     """Render equation payload as Markdown math without exposing payload metadata."""
     content = content.strip()
-    if not content or "$" in content:
+    if not content:
         return content
+    display = re.fullmatch(r"\\\[([\s\S]*?)\\\]", content)
+    if display:
+        return "$$\n" + display.group(1).strip() + "\n$$"
+    inline = re.fullmatch(r"\\\((.*?)\\\)", content)
+    if inline:
+        return "$" + inline.group(1).strip() + "$"
+    if "$" in content:
+        return content.replace(r"\[", "$$\n").replace(r"\]", "\n$$").replace(r"\(", "$").replace(r"\)", "$")
     spans = list(re.finditer(r"`([^`]+)`", content))
     if len(spans) == 1 and spans[0].span() == (0, len(content)) and _looks_like_formula(spans[0].group(1)):
         return "$$\n" + spans[0].group(1).strip() + "\n$$"
