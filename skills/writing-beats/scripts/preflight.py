@@ -1,5 +1,8 @@
-#!/usr/bin/env python3
-"""Deterministic pre-flight and strict-order helpers for Writing Beats."""
+"""Deterministic pre-flight and strict-order helpers for Writing Beats.
+
+The canonical Shape contract is macro-section -> one or more planned beats.
+Legacy section-shaped artifacts remain readable as a compatibility fallback.
+"""
 
 from __future__ import annotations
 
@@ -11,21 +14,37 @@ from verify_snapshot import verify_snapshot
 
 
 @dataclass(frozen=True)
-class BeatSection:
-    number: int
+class BeatPlan:
+    beat_id: str
     title: str
     dependencies: tuple[str, ...]
     introduces: tuple[str, ...]
     evidence_ids: tuple[str, ...]
 
+    @property
+    def number(self) -> int | str:
+        return int(self.beat_id) if self.beat_id.isdigit() else self.beat_id
+
+
+@dataclass(frozen=True)
+class MacroSection:
+    number: int
+    title: str
+    beats: tuple[BeatPlan, ...]
+
 
 @dataclass(frozen=True)
 class ShapeContract:
     status: str
-    sections: tuple[BeatSection, ...]
+    macro_sections: tuple[MacroSection, ...]
     grounded: frozenset[str]
     evidence_ids: frozenset[str]
     claim_refs: frozenset[str]
+
+    @property
+    def sections(self) -> tuple[BeatPlan, ...]:
+        """Flatten planned beats for compatibility with the old helper API."""
+        return tuple(beat for macro in self.macro_sections for beat in macro.beats)
 
 
 @dataclass(frozen=True)
@@ -48,10 +67,65 @@ def _values(value: str) -> tuple[str, ...]:
     value = value.strip()
     if not value or value.lower() in {"none", "n/a", "-"}:
         return ()
+    return tuple(item.strip().strip("`").lower() for item in re.split(r"[,;]", value) if item.strip())
+
+
+def _fields(body: str) -> dict[str, str]:
+    values: dict[str, str] = {}
+    for line in body.splitlines():
+        match = re.match(r"^-\s*(depends_on|introduces|evidence references):\s*(.*)$", line.strip())
+        if match:
+            values[match.group(1)] = match.group(2)
+    return values
+
+
+def _beat_plan(beat_id: str, title: str, body: str) -> BeatPlan:
+    fields = _fields(body)
+    return BeatPlan(
+        beat_id=beat_id,
+        title=title.strip(),
+        dependencies=_values(fields.get("depends_on", "")),
+        introduces=_values(fields.get("introduces", "")),
+        evidence_ids=tuple(sorted(set(re.findall(r"\bC\d+\b", fields.get("evidence references", ""))))),
+    )
+
+
+def _parse_structure(structure: str) -> tuple[MacroSection, ...]:
+    macro_headings = list(re.finditer(
+        r"^###\s+Macro Section\s+(\d+)[.:]\s*(.+)$", structure, re.MULTILINE | re.IGNORECASE
+    ))
+    if macro_headings:
+        macros: list[MacroSection] = []
+        for index, heading in enumerate(macro_headings):
+            end = macro_headings[index + 1].start() if index + 1 < len(macro_headings) else len(structure)
+            body = structure[heading.end() : end]
+            beat_headings = list(re.finditer(
+                r"^####\s+Beat\s+([0-9]+(?:\.[0-9]+)?)[.:]\s*(.+)$", body, re.MULTILINE | re.IGNORECASE
+            ))
+            beats = tuple(
+                _beat_plan(
+                    beat.group(1),
+                    beat.group(2),
+                    body[beat.end() : beat_headings[pos + 1].start() if pos + 1 < len(beat_headings) else len(body)],
+                )
+                for pos, beat in enumerate(beat_headings)
+            )
+            macros.append(MacroSection(int(heading.group(1)), heading.group(2).strip(), beats))
+        return tuple(macros)
+
+    # Compatibility with the v0.2-alpha section=beat shape.
+    legacy_headings = list(re.finditer(r"^###\s+(\d+)[.:]\s*(.+)$", structure, re.MULTILINE))
     return tuple(
-        item.strip().strip("`").lower()
-        for item in re.split(r"[,;]", value)
-        if item.strip()
+        MacroSection(
+            int(heading.group(1)),
+            heading.group(2).strip(),
+            (_beat_plan(
+                heading.group(1),
+                heading.group(2),
+                structure[heading.end() : legacy_headings[index + 1].start() if index + 1 < len(legacy_headings) else len(structure)],
+            ),),
+        )
+        for index, heading in enumerate(legacy_headings)
     )
 
 
@@ -59,44 +133,20 @@ def parse_shape(shape_path: Path) -> ShapeContract:
     text = shape_path.read_text(encoding="utf-8")
     status_match = re.search(r"^-\s*state:\s*(\S+)", _section(text, "Status"), re.MULTILINE)
     status = status_match.group(1).lower() if status_match else "missing"
-
-    structure = _section(text, "Approved structure")
-    heading_pattern = re.compile(r"^###\s+(\d+)[.:]\s*(.+)$", re.MULTILINE)
-    headings = list(heading_pattern.finditer(structure))
-    sections: list[BeatSection] = []
-    for index, heading in enumerate(headings):
-        body_end = headings[index + 1].start() if index + 1 < len(headings) else len(structure)
-        body = structure[heading.end() : body_end]
-        fields: dict[str, str] = {}
-        for line in body.splitlines():
-            match = re.match(r"^-\s*(depends_on|introduces|evidence references):\s*(.*)$", line.strip())
-            if match:
-                fields[match.group(1)] = match.group(2)
-        sections.append(
-            BeatSection(
-                number=int(heading.group(1)),
-                title=heading.group(2).strip(),
-                dependencies=_values(fields.get("depends_on", "")),
-                introduces=_values(fields.get("introduces", "")),
-                evidence_ids=tuple(sorted(set(re.findall(r"\bC\d+\b", fields.get("evidence references", ""))))),
-            )
-        )
-
+    macro_sections = _parse_structure(_section(text, "Approved structure"))
     grounding = _section(text, "Grounding ledger")
-    grounded: set[str] = set()
-    row_pattern = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(grounded)\s*\|", re.IGNORECASE | re.MULTILINE)
-    for match in row_pattern.finditer(grounding):
-        concept = match.group(1).strip().lower()
-        if concept != "concept":
-            grounded.add(concept)
-
+    grounded = {
+        match.group(1).strip().lower()
+        for match in re.finditer(r"^\|\s*([^|]+?)\s*\|\s*(grounded)\s*\|", grounding, re.IGNORECASE | re.MULTILINE)
+        if match.group(1).strip().lower() != "concept"
+    }
     evidence = _section(text, "Evidence ledger")
     evidence_ids = frozenset(re.findall(r"^\|\s*(C\d+)\s*\|", evidence, re.MULTILINE))
-    claim_refs = frozenset(re.findall(r"\bC\d+\b", structure))
-    return ShapeContract(status, tuple(sections), frozenset(grounded), evidence_ids, claim_refs)
+    claim_refs = frozenset(re.findall(r"\bC\d+\b", _section(text, "Approved structure")))
+    return ShapeContract(status, macro_sections, frozenset(grounded), evidence_ids, claim_refs)
 
 
-def _has_cycle(sections: tuple[BeatSection, ...]) -> bool:
+def _has_cycle(sections: tuple[BeatPlan, ...]) -> bool:
     graph = {concept: set(section.dependencies) for section in sections for concept in section.introduces}
     visiting: set[str] = set()
     visited: set[str] = set()
@@ -120,50 +170,38 @@ def preflight(shape_path: Path, source_root: Path) -> PreflightResult:
     shape = parse_shape(shape_path)
     if shape.status != "approved":
         return PreflightResult("BLOCKED_UNAPPROVED_SHAPE", "Shape status is not approved.", shape)
-
     matches, detail = verify_snapshot(shape_path, source_root)
     if not matches:
         return PreflightResult("BLOCKED_STALE_SHAPE", "Source changed since Shape. Re-run writing-shape.", shape)
-
     missing = sorted(shape.claim_refs - shape.evidence_ids)
     if missing:
         return PreflightResult("BLOCKED_MISSING_EVIDENCE", "Missing evidence ledger rows: " + ", ".join(missing), shape)
-
-    if any(len(section.introduces) != 1 for section in shape.sections):
-        return PreflightResult("BLOCKED_INVALID_SHAPE", "Every approved section must introduce exactly one concept.", shape)
-
+    if not shape.sections or any(len(section.introduces) != 1 for section in shape.sections):
+        return PreflightResult("BLOCKED_INVALID_SHAPE", "Every planned Beat must introduce exactly one concept.", shape)
+    if any(not macro.beats for macro in shape.macro_sections):
+        return PreflightResult("BLOCKED_INVALID_SHAPE", "Every Macro Section must contain at least one Beat.", shape)
     if _has_cycle(shape.sections):
         return PreflightResult("BLOCKED_CIRCULAR_DEPENDENCY", "Shape section dependencies contain a cycle.", shape)
-
     return PreflightResult("PREFLIGHT_OK", detail, shape)
 
 
-def reachable_sections(
-    shape: ShapeContract,
-    grounded: set[str] | frozenset[str],
-    completed: set[int] | frozenset[int],
-) -> tuple[BeatSection, ...]:
-    """Return dependency-satisfied sections for diagnostics only, never selection."""
-    return tuple(
-        section
-        for section in shape.sections
-        if section.number not in completed and set(section.dependencies).issubset(grounded)
-    )
+def _completed_ids(completed: set[int] | set[str] | frozenset[int] | frozenset[str]) -> set[str]:
+    return {str(number) for number in completed}
 
 
-def next_section(
-    shape: ShapeContract,
-    completed: set[int] | frozenset[int],
-) -> BeatSection | None:
-    """Return the first incomplete section in the approved Shape order."""
-    return next((section for section in shape.sections if section.number not in completed), None)
+def reachable_sections(shape: ShapeContract, grounded: set[str] | frozenset[str], completed: set[int] | set[str] | frozenset[int] | frozenset[str]) -> tuple[BeatPlan, ...]:
+    """Return dependency-satisfied Beats for diagnostics only, never selection."""
+    completed_ids = _completed_ids(completed)
+    return tuple(section for section in shape.sections if section.beat_id not in completed_ids and set(section.dependencies).issubset(grounded))
 
 
-def validate_next_section(
-    shape: ShapeContract,
-    grounded: set[str] | frozenset[str],
-    completed: set[int] | frozenset[int],
-) -> tuple[bool, str]:
+def next_section(shape: ShapeContract, completed: set[int] | set[str] | frozenset[int] | frozenset[str]) -> BeatPlan | None:
+    """Return the first incomplete Beat in approved Macro Section/Beat order."""
+    completed_ids = _completed_ids(completed)
+    return next((section for section in shape.sections if section.beat_id not in completed_ids), None)
+
+
+def validate_next_section(shape: ShapeContract, grounded: set[str] | frozenset[str], completed: set[int] | set[str] | frozenset[int] | frozenset[str]) -> tuple[bool, str]:
     section = next_section(shape, completed)
     if section is None:
         return False, "All beats completed"
@@ -171,23 +209,18 @@ def validate_next_section(
     if missing:
         return False, "BLOCKED_GROUNDING_GAP: " + ", ".join(missing)
     if len(section.introduces) != 1:
-        return False, "a beat must introduce exactly one concept"
+        return False, "a Beat must introduce exactly one concept"
     if section.introduces[0] in set(grounded):
-        return False, "beat concept is already grounded"
+        return False, "Beat concept is already grounded"
     return True, "next approved section is reachable"
 
 
-def validate_one_beat(
-    shape: ShapeContract,
-    selected_number: int,
-    grounded_before: set[str] | frozenset[str],
-    completed: set[int] | frozenset[int],
-) -> tuple[bool, str]:
-    """Validate that the selected section is the next ordered, reachable section."""
+def validate_one_beat(shape: ShapeContract, selected_number: int | str, grounded_before: set[str] | frozenset[str], completed: set[int] | set[str] | frozenset[int] | frozenset[str]) -> tuple[bool, str]:
+    """Validate that the selected Beat is the next ordered, reachable Beat."""
     section = next_section(shape, completed)
     if section is None:
         return False, "All beats completed"
-    if selected_number != section.number:
+    if str(selected_number) != section.beat_id:
         return False, "selected beat is not the next approved section"
     valid, detail = validate_next_section(shape, grounded_before, completed)
     if not valid:

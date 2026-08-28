@@ -39,7 +39,15 @@ Hi-Agent A2A：一次实现复盘中的事实、选择与计划
 
 ## Approved structure
 
-### 1. 当前迭代实际完成了什么
+### Macro Section 1: 当前迭代的完成范围与后续计划
+- purpose: 从已完成结果走到选择和后续计划
+- reader question: 哪些已经发生，哪些还没有？
+- depends_on: pytest basics
+- author anchor: none
+- format: prose
+- gap or limitation: 没有 eval 结果
+
+#### Beat 1.1: 当前迭代实际完成了什么
 - purpose: 记录测试结果和已经实现的 selector 边界
 - reader question: 哪些结果可以直接核对？
 - depends_on: pytest basics
@@ -49,7 +57,7 @@ Hi-Agent A2A：一次实现复盘中的事实、选择与计划
 - format: prose
 - gap or limitation: 没有 eval 结果
 
-### 2. 哪些是选择，哪些仍是计划
+#### Beat 1.2: 哪些是选择，哪些仍是计划
 - purpose: 分开实现约定、未来 eval 和 Memory 接入计划
 - reader question: 下一步是否已经完成？
 - depends_on: observed implementation result

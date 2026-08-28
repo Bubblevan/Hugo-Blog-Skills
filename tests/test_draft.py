@@ -52,10 +52,12 @@ def test_project_recap_real_corpus_preserves_test_result_and_plan_state() -> Non
     shape, beats, source, config, frontmatter = run_fixture("project-recap")
     with TemporaryDirectory() as directory:
         output = Path(directory) / "draft.md"
-        assemble_draft(shape, beats, source, config, output, frontmatter)
+        report = assemble_draft(shape, beats, source, config, output, frontmatter)
         expected = (shape.parent / "expected-draft.md").read_text(encoding="utf-8")
         rendered = output.read_text(encoding="utf-8")
         assert rendered == expected
+        assert report["sections"] == 1
+        assert report["beats"] == 2
         assert "89 passed in 12.41s" in rendered
         assert "后续 TODO" in rendered
         assert "完整的 Agent Memory architecture" not in rendered

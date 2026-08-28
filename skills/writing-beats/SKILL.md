@@ -24,7 +24,7 @@ description: Walk through a technical article one grounded beat at a time, using
 
 3. **Evidence ledger completeness:** Verify that every claim reference used by the approved structure has a corresponding row in the evidence ledger. Report missing IDs and STOP.
 
-4. **Grounding validation:** Verify that section concept dependencies are internally consistent and contain no circular dependencies. If invalid, STOP.
+4. **Grounding validation:** Verify that Beat concept dependencies are internally consistent and contain no circular dependencies. If invalid, STOP.
 
 Do not write, append, or modify a beat artifact before all four checks pass. Use the deterministic scripts for checks that can be computed; do not ask an LLM to decide whether two hashes match.
 
@@ -32,13 +32,13 @@ Do not write, append, or modify a beat artifact before all four checks pass. Use
 
 1. **Load the shape artifact:** Extract the thesis, scope, ordered section list with purposes, evidence references, source snapshot, and evidence ledger.
 
-2. **Reconstruct the grounded concept set:** Initialize it from the shape's `Grounded concepts` list. Add concepts from previously completed beats only when their status is `[x] done` and their evidence references are present.
+2. **Reconstruct the grounded concept set:** Initialize it from the Shape Grounding ledger. Add concepts from previously completed Beats only when their status is `[x] done` and their evidence references are present.
 
-3. **Determine the next beat:** Select the first incomplete section in the approved Shape order. Validate `dependencies(next_section) ⊆ grounded_set`. `reachable_sections` may be computed for diagnostics, but a later reachable section is never selectable. If the first incomplete section is blocked, report `BLOCKED_GROUNDING_GAP` and STOP for Shape repair. If none remains, report `All beats completed` and STOP.
+3. **Determine the next beat:** Select the first incomplete Beat in the approved Macro Section/Beat order. Validate `dependencies(next_beat) ⊆ grounded_set`. `reachable_sections` may be computed for diagnostics, but a later reachable Beat is never selectable. If the first incomplete Beat is blocked, report `BLOCKED_GROUNDING_GAP` and STOP for Shape repair. If none remains, report `All beats completed` and STOP.
 
-4. **Propose the next beat:** Show only the next approved section with a short description and ask the user to confirm it. Do not offer later sections as alternatives and do not silently reorder the Shape.
+4. **Propose the next beat:** Show only the next approved Beat, its Macro Section, and a short description; ask the user to confirm it. Do not offer later Beats as alternatives and do not silently reorder the Shape.
 
-5. **Write exactly one beat:** State what the reader knows before the beat, introduce exactly one new grounded concept, reference evidence ledger IDs, write 1-3 paragraphs, and end with a clear transition. Mark the beat `ready_for_review`.
+5. **Write exactly one beat:** State what the reader knows before the Beat, introduce exactly one new grounded concept, reference evidence ledger IDs, use as much prose as that conceptual transition requires, and end with a clear transition. Do not enforce a fixed paragraph count. Mark the Beat `ready_for_review`.
 
 6. **Wait for user approval:** Do not proceed to another beat without explicit approval. After approval, mark only that beat `[x] done`, update the grounding ledger with its newly introduced concept and dependencies, then return to reachability.
 
@@ -49,7 +49,9 @@ Do not write, append, or modify a beat artifact before all four checks pass. Use
 Write to `beats/<slug>.md` using the contract in [beat-artifact.md](references/beat-artifact.md):
 
 ```markdown
-## Beat <N>: <section title>
+## Macro Section <M>: <macro title>
+
+### Beat <M.N>: <conceptual transition title>
 
 ### Reader knowledge before this beat
 - ...
@@ -58,7 +60,7 @@ Write to `beats/<slug>.md` using the contract in [beat-artifact.md](references/b
 - One concept, with evidence reference(s)
 
 ### Narrative
-- 1-3 paragraphs
+- prose length determined by the conceptual transition and Article Intent
 
 ### Evidence references
 - C01
@@ -66,17 +68,17 @@ Write to `beats/<slug>.md` using the contract in [beat-artifact.md](references/b
 ### Transition
 - What comes next
 
-### Status
+#### Status
 - [ ] ready_for_review
 ```
 
 ## Guardrails (must follow strictly)
 
 - Do not edit, rename, or delete the shape artifact.
-- Do not skip beats or reorder approved sections.
+- Do not skip Beats or reorder approved Macro Sections/Beats.
 - Do not introduce concepts not planned in Shape.
 - Do not write final Hugo Markdown.
-- Do not batch multiple beats without approval.
+- Do not batch multiple Beats without approval.
 - Do not proceed if the source snapshot is stale. `source_root` must be the exact raw-material source set used by Shape, not the whole blog repository.
 - Do not upgrade evidence state, such as `planned` to `verified`; copy the inherited state into the beat Evidence references table.
 - Do not perform Research, Shape, SEO, Humanizer, prose polishing, or conclusion generation.

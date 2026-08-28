@@ -25,7 +25,8 @@ The draft is an assembled Hugo Markdown file plus a machine-readable report. Dra
 
 - Shape must be `approved`.
 - The exact source manifest must match the source set before assembly.
-- Every Shape section maps to one `[x] done` Beat, in the same order.
+- Every planned Beat inside every Macro Section maps to one `[x] done` Beat, in the same order.
+- Draft output uses Macro Section headings; multiple Beat narratives are merged inside their parent section without inventing Beat headings.
 - Beat evidence rows must carry the exact Shape state for each ID.
 - The final draft may contain only claim IDs already present in Shape's Evidence Ledger. An absent ID blocks assembly and belongs in the report as unresolved.
 - Front matter fields must come from `blog-config.md` and target article examples. Do not synthesize `related`, `categories`, or other unsupported fields.

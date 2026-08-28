@@ -86,7 +86,7 @@ Article intent is a shared input rather than a new Skill. `accumulation-note`, `
 | `blog-planner` | inventory, topic gaps, scope, thesis | topic brief | write article prose or browse for facts |
 | `blog-writer` | interview, evidence ledger, new article draft | one new Markdown article | invent motivation, results, citations, or silently edit old articles |
 | `writing-shape` | article-level information architecture, scope, section purpose | `shape/<slug>.md` | write prose, edit source material, or decide reader beats |
-| `writing-beats` | local reader knowledge traversal | `beats/<slug>.md` or beat ledger | write ahead, use ungrounded concepts, or re-shape the article |
+| `writing-beats` | local reader knowledge traversal inside Macro Sections | `beats/<slug>.md` or beat ledger | write ahead, use ungrounded concepts, or re-shape the article |
 | `blog-draft` | Hugo rendering and evidence-preserving assembly | one Hugo article plus draft report | re-shape, invent claims, or silently rewrite the site |
 | `blog-editor` | article-level correctness, structure, clarity, front matter | findings or an explicitly requested edit | perform a whole-repo link audit or rewrite the author's stance |
 | `blog-keeper` | repository-wide integrity | read-only audit report | modify content, assets, or front matter |

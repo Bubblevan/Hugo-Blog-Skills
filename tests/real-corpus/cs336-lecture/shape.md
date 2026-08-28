@@ -36,7 +36,15 @@ algorithm: sha256
 
 ## Approved structure
 
-### 1. GQA 到底共享了什么
+### Macro Section 1: GQA 的机制与成本
+- purpose: 从 head 关系走到 serving 边界
+- reader question: GQA 共享了什么，又改变了哪类成本？
+- depends_on: attention basics
+- author anchor: none
+- format: prose
+- gap or limitation: fixture 不覆盖完整模型配置
+
+#### Beat 1.1: GQA 到底共享了什么
 - purpose: 建立 query head 与 K/V head 的关系
 - reader question: 多个 query head 如何使用较少的 K/V head？
 - depends_on: attention basics
@@ -46,15 +54,33 @@ algorithm: sha256
 - format: prose
 - gap or limitation: fixture 不覆盖完整模型配置
 
-### 2. 这个共享带来的实际边界
-- purpose: 说明内存和带宽含义，并保留作者的解释边界
+#### Beat 1.2: 共享带来的 serving 边界
+- purpose: 说明内存和带宽含义
 - reader question: 为什么这会影响 serving？
 - depends_on: K/V sharing
 - introduces: serving trade-off
-- evidence references: C02, C03
-- claim states: verified, chosen
+- evidence references: C02
+- claim states: verified
 - format: prose
-- gap or limitation: 没有质量基准或训练稳定性实验
+- gap or limitation: 没有质量基准
+
+### Macro Section 2: 本文的证据边界
+- purpose: 保留摘要说法与原始资料之间的边界
+- reader question: 哪些说法不能直接写成事实？
+- depends_on: serving trade-off
+- author anchor: none
+- format: prose
+- gap or limitation: 没有 RMSNorm 实验
+
+#### Beat 2.1: 不把 RMSNorm 摘要说法写成保证
+- purpose: 记录当前材料没有支持的训练稳定性结论
+- reader question: 为什么这个说法要停在文章之外？
+- depends_on: serving trade-off
+- introduces: evidence boundary
+- evidence references: C03
+- claim states: chosen
+- format: prose
+- gap or limitation: 没有 RMSNorm 原始实验
 
 ## Evidence ledger
 

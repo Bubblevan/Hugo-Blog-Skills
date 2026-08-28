@@ -5,7 +5,9 @@
 - state: complete
 - source snapshot: verified
 
-## Beat 1: 当前迭代实际完成了什么
+## Macro Section 1: 当前迭代的完成范围与后续计划
+
+### Beat 1.1: 当前迭代实际完成了什么
 
 ### Reader knowledge before this beat
 - 读者知道 pytest 输出可以记录一次运行结果。
@@ -31,7 +33,7 @@
 ### Status
 - [x] done
 
-## Beat 2: 哪些是选择，哪些仍是计划
+### Beat 1.2: 哪些是选择，哪些仍是计划
 
 ### Reader knowledge before this beat
 - 读者已经知道当前迭代的测试结果和实现范围。
@@ -56,5 +58,5 @@
 
 下一次迭代需要先产生 eval 或 Memory 接入的直接运行证据，再更新这份复盘。
 
-### Status
+#### Status
 - [x] done

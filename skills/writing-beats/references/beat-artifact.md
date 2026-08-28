@@ -18,7 +18,9 @@ The beat artifact is an incremental reader-knowledge record. It is not the final
 |---|---|---|---|---|---|---|
 | <concept> | grounded | C01 | Shape | none | <concept> | none |
 
-## Beat 1: <section title>
+## Macro Section 1: <macro title>
+
+### Beat 1.1: <conceptual transition title>
 
 ### Reader knowledge before this beat
 - ...
@@ -28,7 +30,7 @@ The beat artifact is an incremental reader-knowledge record. It is not the final
 
 ### Narrative
 
-<1-3 paragraphs of accepted prose.>
+<Accepted prose of the length required by this conceptual transition.>
 
 ### Evidence references
 
@@ -40,16 +42,16 @@ The beat artifact is an incremental reader-knowledge record. It is not the final
 
 <The next reachable question or section.>
 
-### Status
+#### Status
 - [ ] ready_for_review
 ```
 
 ## Contract rules
 
-- Beats must follow the approved Shape section order. A beat number maps to one approved section, and the active beat is always the first incomplete section.
+- Beats must follow the approved Shape macro-section and Beat order. A macro section may contain multiple Beats; the active Beat is always the first incomplete Beat.
 - `reachable_sections` may be used for diagnostics, but it must not be used to select a later section. If the first incomplete section is not reachable, return `BLOCKED_GROUNDING_GAP` and return to Shape.
 - `dependencies(beat)` must be a subset of the grounded concepts before that beat. A newly introduced concept is not available to its own prerequisites.
-- Each beat introduces exactly one new grounded concept. If no new concept is needed, explain why the section is already grounded and request author guidance instead of batching.
+- Each Beat introduces exactly one new grounded concept. A macro section may contain several conceptual transitions and therefore several Beats.
 - Every material statement in Narrative must reference one or more evidence IDs, and the Evidence references table must copy each source row's state exactly. Use the shared definitions in [claim-state.md](./claim-state.md) and [evidence-ledger.md](./evidence-ledger.md).
 - A beat with status `ready_for_review` is not approved. Only explicit user approval can change it to `[x] done`.
 - The grounding ledger must record the concept, state, evidence IDs, section/beat, dependencies, next reachable concepts, and unresolved issue.

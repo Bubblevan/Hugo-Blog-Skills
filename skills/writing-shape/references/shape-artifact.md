@@ -46,13 +46,20 @@ algorithm: sha256
 ...
 
 ## Approved structure
-### 1. <section title>
+### Macro Section 1: <macro section title>
+- purpose:
+- reader question:
+- depends_on: <macro prerequisites or none>
+- author anchor: A01 | none
+- format: prose | list | table | callout | diagram | code
+- gap or limitation:
+
+#### Beat 1.1: <conceptual transition title>
 - purpose:
 - reader question:
 - depends_on: <concepts or none>
 - introduces: <exactly one concept>
 - evidence references:
-- author anchor: A01 | none
 - claim states: verified | inferred | chosen | planned | unknown
 - format: prose | list | table | callout | diagram | code
 - gap or limitation:
@@ -95,7 +102,9 @@ algorithm: sha256
 
 - `working title`, `thesis`, `audience prerequisites`, candidate openings, approved structure, grounding ledger, evidence references, missing material, out-of-scope items, and format decisions are mandatory.
 - `source snapshot` must contain a complete SHA-256 manifest for every source file used by the shape decision. A single summary hash is insufficient.
-- Every approved section needs a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs, and either an evidence reference or an explicit gap.
+- Every approved macro section needs a purpose, a reader question, an optional author anchor, and either an evidence reference or an explicit gap.
+- Every planned Beat needs a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs, and either an evidence reference or an explicit gap.
+- Macro sections may contain one or more Beats. A macro section is the article-level grouping; a Beat is the reader's conceptual transition.
 - Every approved macro section may attach at most one author anchor, and that anchor must be present in the Author anchors table with a source and locator.
 - The selected Article intent must be visible in the artifact and must control depth/compression decisions; it must not be inferred silently from the title.
 - The evidence ledger is mandatory and must map every material claim or decision to a state and a concrete source locator.

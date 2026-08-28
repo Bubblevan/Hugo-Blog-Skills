@@ -374,7 +374,7 @@ The final invocation flags must be implemented according to the target harnesses
 
 **Must not:** re-shape the article, introduce new beats, decide the narrative, force fields from another Hugo site, invent a `related` array, convert plans into results, or run a silent full-site rewrite.
 
-**Mandatory preflight:** Shape must be approved; its source snapshot must be fresh; every Shape section must have exactly one completed Beat; Beat order and section order must match; inherited evidence states and claim IDs must be unchanged; and the target Hugo schema must resolve before any output is written.
+**Mandatory preflight:** Shape must be approved; its source snapshot must be fresh; every planned Beat inside every Macro Section must have exactly one completed Beat; Macro Section/Beat order must match; inherited evidence states and claim IDs must be unchanged; and the target Hugo schema must resolve before any output is written.
 
 Draft must not create a new material claim ID. If assembled material cannot be mapped to the approved Shape/Beat evidence set, the run is blocked or reports the unresolved item instead of silently expanding the article's knowledge boundary.
 
@@ -826,7 +826,7 @@ Given a draft that uses an undefined term in Beat 2, Beats must either insert a 
 
 #### Test 2a: Producer-consumer handoff
 
-Given the actual Shape fixture produced by `writing-shape`, Beats must parse its section dependencies, single introduced concepts, structured grounding ledger, evidence IDs, and source manifest without a Beats-only rewrite.
+Given the actual Shape fixture produced by `writing-shape`, Beats must parse its Macro Section/Beat dependencies, single introduced concepts, structured grounding ledger, evidence IDs, and source manifest without a Beats-only rewrite.
 
 #### Test 2b: Strict section order
 

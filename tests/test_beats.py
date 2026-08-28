@@ -38,6 +38,18 @@ def source(name: str) -> Path:
     return FIXTURES / "sources" / name / "source.md"
 
 
+def test_macro_sections_contain_multiple_ordered_beats() -> None:
+    shape = parse_shape(fixture("shape-macro.md"))
+    assert len(shape.macro_sections) == 2
+    assert [beat.beat_id for beat in shape.macro_sections[0].beats] == ["1.1", "1.2"]
+    assert [beat.beat_id for beat in shape.sections] == ["1.1", "1.2", "2.1"]
+    assert next_section(shape, set()).beat_id == "1.1"
+    assert next_section(shape, {"1.1"}).beat_id == "1.2"
+    valid, detail = validate_one_beat(shape, "1.2", {"residual stream"}, {"1.1"})
+    assert valid is True
+    assert detail == "one reachable beat selected"
+
+
 def test_preflight_valid_shape_passes() -> None:
     result = preflight(fixture("shape-valid.md"), source("valid"))
     assert result.code == "PREFLIGHT_OK"
