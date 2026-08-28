@@ -70,6 +70,8 @@ result = run_experiment()
 ## Retention rules
 
 - Draft must render every planned payload item or report an explicit omission.
+- `source`, `locator`, `id`, and other provenance keys are internal metadata. Preserve them in the Draft report/provenance sidecar, not as literal YAML-like fields in the public article body.
+- Render the payload's readable `content` only. For code, preserve the complete fenced block; for equations, preserve the equation content; for source fragments, preserve the fragment content without exposing its bookkeeping keys.
 - A payload's evidence IDs and state are inherited from Shape and cannot be upgraded.
 - Draft may stitch neighboring prose, but may not rewrite an author anchor into third person or create a new material claim.
 - Content retention is checked by information type: planned equations, code, checklists/self-tests, author anchors, and citations must be carried into the assembled draft or explicitly omitted.

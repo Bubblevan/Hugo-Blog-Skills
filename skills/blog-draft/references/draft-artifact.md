@@ -34,6 +34,8 @@ content_retention:
 
 `status` is `preserved`, `explicitly_omitted`, or `incomplete`. A required incomplete row blocks Draft. See [rich-payload.md](./rich-payload.md).
 
+The report also carries `payload_provenance`, including each payload's Beat, type, ID, source, locator, readable content, and raw payload. These fields are not rendered into the public Hugo body.
+
 ## Assembly invariants
 
 - Shape must be `approved`.

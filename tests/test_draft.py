@@ -48,6 +48,8 @@ def test_cs336_real_corpus_assembles_without_promoting_summary_claim() -> None:
         assert "kv_index = query_head // group_size" in rendered
         assert "Can I explain why fewer key/value heads" in rendered
         assert "I want to explain the K/V sharing mechanism" in rendered
+        assert not re.search(r"(?m)^\s*(source|locator|content):\s*", rendered)
+        assert any(item["type"] == "equations" and item["source"] == "C01" for item in report["payload_provenance"])
         assert report["content_retention"]["equations"]["status"] == "preserved"
         assert report["content_retention"]["code"]["rendered"] == 1
         assert report["content_retention"]["self_test_items"]["rendered"] == 1

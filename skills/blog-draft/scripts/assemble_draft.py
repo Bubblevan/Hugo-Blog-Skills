@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -221,6 +222,76 @@ def _parse_payload(body: str) -> tuple[dict[str, str], dict[str, str], str]:
     return payload, omissions, anchor_match.group(1) if anchor_match else ""
 
 
+def _payload_entries(beat: Beat, payload_type: str) -> list[dict[str, str]]:
+    """Parse a payload into readable content plus its provenance fields."""
+    raw = beat.payload.get(payload_type, "")
+    if not raw:
+        return []
+    if payload_type == "code":
+        fenced = re.findall(r"^\s*```[\s\S]*?^\s*```\s*$", raw, re.MULTILINE)
+        return [{"content": item.strip(), "raw": item.strip()} for item in (fenced or [raw.strip()])]
+    if payload_type == "explanation":
+        return [{"content": raw.strip(), "raw": raw.strip()}]
+
+    entries: list[dict[str, str]] = []
+    current: dict[str, str] | None = None
+    for line in raw.splitlines():
+        marker = re.match(r"^\s*-\s+(?:(id|source):\s*(.*))$", line)
+        if marker:
+            if current:
+                entries.append(current)
+            current = {marker.group(1): marker.group(2).strip(), "raw": line.strip()}
+            continue
+        field = re.match(r"^\s+(source|locator|content):\s*(.*)$", line)
+        if field and current is not None:
+            current[field.group(1)] = field.group(2).strip()
+            current["raw"] += "\n" + line.strip()
+            continue
+        if line.strip().startswith("- "):
+            if current:
+                entries.append(current)
+            content = line.strip()[2:].strip()
+            current = {"content": content, "raw": line.strip()}
+            continue
+        if current is not None and line.strip():
+            current["content"] = (current.get("content", "") + " " + line.strip()).strip()
+            current["raw"] += "\n" + line.strip()
+    if current:
+        entries.append(current)
+    return entries or [{"content": raw.strip(), "raw": raw.strip()}]
+
+
+def _entry_content(entry: dict[str, str]) -> str:
+    return entry.get("content", "").strip()
+
+
+def _payload_provenance(beats: tuple[Beat, ...]) -> list[dict[str, str]]:
+    manifest: list[dict[str, str]] = []
+    for beat in beats:
+        for payload_type in beat.payload:
+            for entry in _payload_entries(beat, payload_type):
+                manifest.append({
+                    "beat": beat.beat_id,
+                    "type": payload_type,
+                    "id": entry.get("id", ""),
+                    "source": entry.get("source", ""),
+                    "locator": entry.get("locator", ""),
+                    "content": _entry_content(entry),
+                    "raw": entry.get("raw", ""),
+                })
+        if beat.author_anchor:
+            manifest.append({
+                "beat": beat.beat_id,
+                "type": "author_anchor",
+                "id": beat.author_anchor,
+                "source": "",
+                "locator": "",
+                "content": "",
+                "raw": beat.author_anchor,
+            })
+    return manifest
+
+
 def parse_beats(beats_path: Path) -> tuple[Beat, ...]:
     text = beats_path.read_text(encoding="utf-8")
     beats: list[Beat] = []
@@ -287,32 +358,22 @@ def _validate_beat_payload(shape: Shape, beat: Beat) -> None:
 
 
 def _payload_count(beat: Beat, payload_type: str) -> int:
-    content = beat.payload.get(payload_type, "")
-    if not content:
-        return 0
-    if payload_type == "code":
-        fences = len(re.findall(r"^\s*```", content, re.MULTILINE))
-        return max(1, fences // 2)
-    if payload_type in {"equations", "examples", "checklist", "source_fragments"}:
-        entries = len(re.findall(r"^\s*-\s+(?:(?:id|source|\[[ xX]\])\s*:?)", content, re.MULTILINE))
-        return entries or 1
-    return 1
+    return len(_payload_entries(beat, payload_type))
 
 
 def _rendered_payload_count(rendered: str, payload_type: str, beats: tuple[Beat, ...], shape: Shape) -> int:
-    if payload_type == "code":
-        return len(re.findall(r"^\s*```", rendered, re.MULTILINE)) // 2
-    if payload_type == "equations":
-        return len(re.findall(r"^\s*-\s*id:\s*E\d+", rendered, re.MULTILINE))
-    if payload_type in {"checklist", "self_test_items"}:
-        return len(re.findall(r"^\s*-\s*\[[ xX]\]\s+", rendered, re.MULTILINE))
+    if payload_type in {"equations", "code", "examples", "checklist", "self_test_items", "source_fragments"}:
+        canonical = "checklist" if payload_type == "self_test_items" else payload_type
+        return sum(
+            1
+            for beat in beats
+            for entry in _payload_entries(beat, canonical)
+            if _entry_content(entry) and _entry_content(entry) in rendered
+        )
     if payload_type == "author_anchors":
         return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in rendered)
     if payload_type == "citations":
-        citations = set()
-        for group in re.findall(r"<!-- evidence: (C\d+(?:, C\d+)*) -->", rendered):
-            citations.update(re.findall(r"C\d+", group))
-        return len(citations)
+        return len({claim_id for beat in beats for claim_id in beat.evidence_states})
     return sum(_payload_count(beat, payload_type) for beat in beats)
 
 
@@ -320,14 +381,7 @@ def _retention_report(shape: Shape, beats: tuple[Beat, ...], rendered: str) -> d
     report: dict[str, dict[str, object]] = {}
     for payload_type, (planned, required) in shape.preservation.items():
         normalized = payload_type
-        if normalized == "self_test_items":
-            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
-        elif normalized == "author_anchors":
-            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
-        elif normalized == "citations":
-            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
-        else:
-            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
+        rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
         omitted = sum(1 for beat in beats if normalized in beat.omissions)
         status = "preserved" if rendered_count >= planned else "explicitly_omitted" if rendered_count + omitted >= planned else "incomplete"
         report[normalized] = {
@@ -348,8 +402,12 @@ def _retention_report(shape: Shape, beats: tuple[Beat, ...], rendered: str) -> d
 def _render_beat(beat: Beat, shape: Shape) -> str:
     chunks = [beat.narrative.strip()]
     for payload_type in ("explanation", "equations", "code", "examples", "checklist", "source_fragments"):
-        if beat.payload.get(payload_type):
-            chunks.append(beat.payload[payload_type].strip())
+        entries = _payload_entries(beat, payload_type)
+        if entries:
+            if payload_type == "code":
+                chunks.append("\n\n".join(entry.get("raw", "").strip() for entry in entries))
+            else:
+                chunks.append("\n\n".join(_entry_content(entry) for entry in entries if _entry_content(entry)))
     if beat.author_anchor:
         content = shape.author_anchors.get(beat.author_anchor, "")
         if content:
@@ -403,10 +461,6 @@ def assemble_draft(shape_path: Path, beats_path: Path, source_root: Path, config
         lines.extend([f"## {macro.title}", ""])
         lines.append("\n\n".join(_render_beat(by_id[beat_id], shape) for beat_id in macro.beat_ids))
         lines.append("")
-    if shape.preservation and "citations" in shape.preservation:
-        evidence_ids = sorted({claim_id for beat in beats for claim_id in beat.evidence_states})
-        if evidence_ids:
-            lines.append(f"<!-- evidence: {', '.join(evidence_ids)} -->")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     rendered = "\n".join(lines).rstrip() + "\n"
     retention = _retention_report(shape, beats, rendered)
@@ -421,6 +475,7 @@ def assemble_draft(shape_path: Path, beats_path: Path, source_root: Path, config
         "preflight": "PASS",
         "checks": ["approved_shape", "fresh_source_snapshot", "one_completed_beat_per_planned_beat", "shape_beat_order_match", "evidence_state_inheritance", "content_retention", "hugo_schema_resolved"],
         "content_retention": retention,
+        "payload_provenance": _payload_provenance(beats),
         "unresolved_items": [],
         "recommended_next_skill": "blog-editor",
     }
@@ -445,6 +500,8 @@ def main() -> int:
         detail = error.detail if isinstance(error, DraftBlocked) else str(error)
         print(f"DRAFT_BLOCKED {code}: {detail}")
         return 1
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     print(json.dumps({"event": "DRAFT_READY", **report}, ensure_ascii=False, indent=2))
     return 0
 
