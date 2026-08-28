@@ -10,7 +10,7 @@ Load `blog-config.md`, the target article, its `writing_rules`, and related arti
 ## Six review lanes
 
 1. **Evidence:** distinguish verified behavior, inference, design choice, plan, and unknown. Flag unsupported numbers, motivations, causal claims, citations, and present-tense claims about unfinished work.
-2. **Knowledge depth:** for equations and mechanisms, check that notation is interpreted, the mechanism is explained, the consequence is stated, and required connections are grounded. Do not replace derivation with a slogan.
+2. **Knowledge depth:** for equations and mechanisms, check that notation is interpreted, the mechanism is explained, the consequence is stated, and required connections are grounded. Compare `Shape promised X -> Beats carried X -> Draft rendered X` for rich payload and flag silent loss. Do not replace derivation with a slogan.
 3. **Rhythm:** run `scripts/prose_metrics.py`; report single-sentence runs and heading fragmentation as structural warnings, not absolute bans on short paragraphs.
 4. **Structure:** check the real event or question, Macro Section hierarchy, one argument per section, useful code/log excerpts, current result or limitation, and a concrete ending.
 5. **Author presence:** check sourced author anchors, questions, mistakes, decisions, experiments, and connections. Preserve them when present; never invent first-person experience.

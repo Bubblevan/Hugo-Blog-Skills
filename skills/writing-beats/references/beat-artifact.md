@@ -32,6 +32,46 @@ The beat artifact is an incremental reader-knowledge record. It is not the final
 
 <Accepted prose of the length required by this conceptual transition.>
 
+### Explanation
+
+<Developed explanation when the Beat format requires more than a short narrative.>
+
+### Equations
+
+- id: E01
+  source: C01
+  content: `<equation or derivation fragment>`
+
+### Code
+
+```text
+<code, command, or output preserved from the source set>
+```
+
+### Examples
+
+- <grounded example>
+
+### Checklist
+
+- [ ] <self-test or operational checklist item>
+
+### Source fragments
+
+- source: <path>
+  locator: <heading, line, or command>
+  content: <short source fragment>
+
+### Author anchor
+
+- <anchor ID, for example A02>
+- rendering: <how to retain the author's first-person connection>
+
+### Omitted payload
+
+- type: <payload type>
+  reason: <explicit reason; never leave this blank>
+
 ### Evidence references
 
 | id | inherited state |
@@ -52,6 +92,9 @@ The beat artifact is an incremental reader-knowledge record. It is not the final
 - `reachable_sections` may be used for diagnostics, but it must not be used to select a later section. If the first incomplete section is not reachable, return `BLOCKED_GROUNDING_GAP` and return to Shape.
 - `dependencies(beat)` must be a subset of the grounded concepts before that beat. A newly introduced concept is not available to its own prerequisites.
 - Each Beat introduces exactly one new grounded concept. A macro section may contain several conceptual transitions and therefore several Beats.
+- Shape may declare a required payload for a Beat. The Beat must carry each required payload section or record an explicit omission and reason. Do not reduce an accumulation-note equation, code sample, example, checklist, source fragment, or author anchor to an untraceable summary sentence.
+- Preserve rich payload in its native form where possible. Explanation may be rewritten for clarity; equations, code, commands, exact numbers, checklists, source fragments, and sourced author anchors must remain recognizable.
+- If Shape declares an author anchor, copy its ID into the Beat and preserve the source-backed first-person connection. Do not turn it into generic third-person commentary.
 - Every material statement in Narrative must reference one or more evidence IDs, and the Evidence references table must copy each source row's state exactly. Use the shared definitions in [claim-state.md](./claim-state.md) and [evidence-ledger.md](./evidence-ledger.md).
 - A beat with status `ready_for_review` is not approved. Only explicit user approval can change it to `[x] done`.
 - The grounding ledger must record the concept, state, evidence IDs, section/beat, dependencies, next reachable concepts, and unresolved issue.

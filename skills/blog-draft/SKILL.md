@@ -23,7 +23,7 @@ Run `scripts/assemble_draft.py` or the equivalent deterministic checks before wr
 
 1. Shape status is exactly `approved`.
 2. The source snapshot is fresh; `source_root` is the exact source set used by Shape, not the whole blog repository.
-3. Every planned Shape Beat has exactly one completed Beat.
+3. Every planned Shape Beat has exactly one completed Beat, and every required rich payload is carried or explicitly omitted with a reason.
 4. Macro Section and Beat order exactly matches Shape order.
 5. Every Beat Evidence references row inherits the Shape Evidence Ledger state without upgrade.
 6. `blog-config.md` resolves the target Hugo schema, filename convention, and required metadata fields.
@@ -34,10 +34,10 @@ If any check fails, stop and report its code. Do not repair Shape or Beats insid
 
 1. Resolve the target front matter schema from `blog-config.md` and nearby article examples. Preserve legacy/current fields; do not import unsupported fields.
 2. Use the approved Macro Section titles as H2 headings and assemble all completed Beat narratives within each Macro Section in the same order. Do not create an H2 for each Beat.
-3. Preserve code blocks, commands, filenames, identifiers, numbers, dates, citations, image references, and links exactly as supplied by Beats.
+3. Preserve code blocks, commands, filenames, identifiers, numbers, dates, citations, image references, links, equations, checklists, source fragments, and sourced author anchors exactly as supplied by Beats.
 4. Allow only minimal mechanical stitching between adjacent accepted Beats. Do not add a material claim, new concept, conclusion, SEO text, or title optimization.
 5. Reject any claim ID in Beats that is absent from the Shape Evidence Ledger. Draft must not create new material claim IDs.
-6. Write one new Markdown draft only after preflight passes. Produce a draft report containing the created path, schema used, claim IDs, unresolved items, checks run, and recommended next Skill.
+6. Run the content-retention gate: report `planned -> rendered -> explicitly omitted` for each Preservation plan type. Write one new Markdown draft only after preflight passes. Produce a draft report containing the created path, schema used, claim IDs, retention report, unresolved items, checks run, and recommended next Skill.
 
 ## Guardrails
 

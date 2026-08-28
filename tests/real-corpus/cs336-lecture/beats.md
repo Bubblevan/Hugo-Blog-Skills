@@ -25,6 +25,18 @@ Grouped-query attention 使用比 query heads 更少的 key/value heads，因此
 |---|---|
 | C01 | verified |
 
+### Equations
+
+- id: E01
+  source: C01
+  content: `kv_index = query_head // group_size`
+
+### Code
+
+```python
+kv_index = query_head // group_size
+```
+
 ### Transition
 
 既然多个 query heads 可以复用较少的 K/V heads，下一步要看这种共享改变了哪类 serving 成本。
@@ -76,6 +88,15 @@ Grouped-query attention 使用比 query heads 更少的 key/value heads，因此
 | id | inherited state |
 |---|---|
 | C03 | chosen |
+
+### Checklist
+
+- [ ] Can I explain why fewer key/value heads reduce cache traffic without claiming quality is unchanged?
+
+### Author anchor
+
+- A01
+- rendering: preserve first-person boundary choice
 
 ### Transition
 

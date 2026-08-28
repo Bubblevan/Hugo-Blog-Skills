@@ -7,7 +7,7 @@ Legacy section-shaped artifacts remain readable as a compatibility fallback.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from verify_snapshot import verify_snapshot
@@ -20,6 +20,9 @@ class BeatPlan:
     dependencies: tuple[str, ...]
     introduces: tuple[str, ...]
     evidence_ids: tuple[str, ...]
+    format: str = ""
+    required_payload: tuple[str, ...] = ()
+    author_anchor: str = ""
 
     @property
     def number(self) -> int | str:
@@ -31,6 +34,7 @@ class MacroSection:
     number: int
     title: str
     beats: tuple[BeatPlan, ...]
+    author_anchor: str = ""
 
 
 @dataclass(frozen=True)
@@ -73,9 +77,13 @@ def _values(value: str) -> tuple[str, ...]:
 def _fields(body: str) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in body.splitlines():
-        match = re.match(r"^-\s*(depends_on|introduces|evidence references):\s*(.*)$", line.strip())
+        match = re.match(
+            r"^-\s*(depends_on|introduces|evidence references|format|required payload|author anchor):\s*(.*)$",
+            line.strip(),
+            re.IGNORECASE,
+        )
         if match:
-            values[match.group(1)] = match.group(2)
+            values[match.group(1).lower()] = match.group(2)
     return values
 
 
@@ -87,6 +95,12 @@ def _beat_plan(beat_id: str, title: str, body: str) -> BeatPlan:
         dependencies=_values(fields.get("depends_on", "")),
         introduces=_values(fields.get("introduces", "")),
         evidence_ids=tuple(sorted(set(re.findall(r"\bC\d+\b", fields.get("evidence references", ""))))),
+        format=fields.get("format", "").strip().lower(),
+        required_payload=_values(fields.get("required payload", "")),
+        author_anchor=(
+            "" if fields.get("author anchor", "").split("|", 1)[0].strip().lower() in {"", "none", "n/a"}
+            else fields.get("author anchor", "").split("|", 1)[0].strip()
+        ),
     )
 
 
@@ -110,7 +124,13 @@ def _parse_structure(structure: str) -> tuple[MacroSection, ...]:
                 )
                 for pos, beat in enumerate(beat_headings)
             )
-            macros.append(MacroSection(int(heading.group(1)), heading.group(2).strip(), beats))
+            anchor_match = re.search(r"^-\s*author anchor:\s*([^|\n]+)", body, re.MULTILINE | re.IGNORECASE)
+            anchor = anchor_match.group(1).strip() if anchor_match else ""
+            if anchor.lower() in {"none", "n/a"}:
+                anchor = ""
+            if anchor and beats and not beats[0].author_anchor:
+                beats = (replace(beats[0], author_anchor=anchor),) + beats[1:]
+            macros.append(MacroSection(int(heading.group(1)), heading.group(2).strip(), beats, anchor))
         return tuple(macros)
 
     # Compatibility with the v0.2-alpha section=beat shape.
@@ -166,6 +186,20 @@ def _has_cycle(sections: tuple[BeatPlan, ...]) -> bool:
     return any(visit(node) for node in graph)
 
 
+def _required_from_format(beat: BeatPlan) -> set[str]:
+    required = set(beat.required_payload)
+    for token, payload_type in (
+        ("equation", "equations"),
+        ("code", "code"),
+        ("checklist", "checklist"),
+        ("example", "examples"),
+        ("source fragment", "source_fragments"),
+    ):
+        if token in beat.format:
+            required.add(payload_type)
+    return required
+
+
 def preflight(shape_path: Path, source_root: Path) -> PreflightResult:
     shape = parse_shape(shape_path)
     if shape.status != "approved":
@@ -178,6 +212,18 @@ def preflight(shape_path: Path, source_root: Path) -> PreflightResult:
         return PreflightResult("BLOCKED_MISSING_EVIDENCE", "Missing evidence ledger rows: " + ", ".join(missing), shape)
     if not shape.sections or any(len(section.introduces) != 1 for section in shape.sections):
         return PreflightResult("BLOCKED_INVALID_SHAPE", "Every planned Beat must introduce exactly one concept.", shape)
+    undeclared = [
+        f"{beat.beat_id}: {payload_type}"
+        for beat in shape.sections
+        for payload_type in _required_from_format(beat)
+        if payload_type not in set(beat.required_payload)
+    ]
+    if undeclared:
+        return PreflightResult(
+            "BLOCKED_INVALID_SHAPE",
+            "Shape format promises payload without declaring required payload: " + ", ".join(undeclared),
+            shape,
+        )
     if any(not macro.beats for macro in shape.macro_sections):
         return PreflightResult("BLOCKED_INVALID_SHAPE", "Every Macro Section must contain at least one Beat.", shape)
     if _has_cycle(shape.sections):

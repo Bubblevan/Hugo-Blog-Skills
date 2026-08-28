@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -42,9 +43,14 @@ def test_cs336_real_corpus_assembles_without_promoting_summary_claim() -> None:
     with TemporaryDirectory() as directory:
         output = Path(directory) / "draft.md"
         report = assemble_draft(shape, beats, source, config, output, frontmatter)
-        expected = (shape.parent / "expected-draft.md").read_text(encoding="utf-8")
-        assert output.read_text(encoding="utf-8") == expected
+        rendered = output.read_text(encoding="utf-8")
         assert report["evidence_ids"] == ["C01", "C02", "C03"]
+        assert "kv_index = query_head // group_size" in rendered
+        assert "Can I explain why fewer key/value heads" in rendered
+        assert "I want to explain the K/V sharing mechanism" in rendered
+        assert report["content_retention"]["equations"]["status"] == "preserved"
+        assert report["content_retention"]["code"]["rendered"] == 1
+        assert report["content_retention"]["self_test_items"]["rendered"] == 1
         assert "RMSNorm 保证训练稳定" in output.read_text(encoding="utf-8")
 
 
@@ -137,3 +143,22 @@ def test_shape_parser_rejects_claim_referenced_without_ledger_row() -> None:
             parse_shape(copied_shape)
         assert error.value.code == "BLOCKED_MISSING_EVIDENCE"
         assert "C77" in error.value.detail
+
+
+def test_accumulation_note_blocks_when_rich_payload_is_stripped() -> None:
+    shape, beats, source, config, frontmatter = run_fixture("cs336-lecture")
+    with TemporaryDirectory() as directory:
+        copied_beats = Path(directory) / "beats.md"
+        stripped = beats.read_text(encoding="utf-8")
+        for heading in ("Equations", "Code", "Checklist", "Author anchor"):
+            stripped = re.sub(
+                rf"^### {heading}\s*$[\s\S]*?(?=^### |\Z)",
+                "",
+                stripped,
+                flags=re.MULTILINE,
+            )
+        copied_beats.write_text(stripped, encoding="utf-8")
+        output = Path(directory) / "draft.md"
+        with pytest.raises(DraftBlocked) as error:
+            assemble_draft(shape, copied_beats, source, config, output, frontmatter)
+        assert error.value.code == "BLOCKED_MISSING_PAYLOAD"

@@ -21,6 +21,19 @@ The draft is an assembled Hugo Markdown file plus a machine-readable report. Dra
 - recommended next Skill: blog-editor
 ```
 
+## Content retention
+
+The report must include a deterministic row for every type in Shape's Preservation plan:
+
+```yaml
+content_retention:
+  equations: {planned: 2, rendered: 2, explicitly_omitted: 0, status: preserved}
+  code: {planned: 1, rendered: 1, explicitly_omitted: 0, status: preserved}
+  checklist: {planned: 1, rendered: 1, explicitly_omitted: 0, status: preserved}
+```
+
+`status` is `preserved`, `explicitly_omitted`, or `incomplete`. A required incomplete row blocks Draft. See [rich-payload.md](./rich-payload.md).
+
 ## Assembly invariants
 
 - Shape must be `approved`.

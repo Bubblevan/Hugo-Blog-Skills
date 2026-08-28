@@ -62,7 +62,20 @@ algorithm: sha256
 - evidence references:
 - claim states: verified | inferred | chosen | planned | unknown
 - format: prose | list | table | callout | diagram | code
+- required payload: equations, code, examples, checklist, source fragments | none
+- author anchor: A02 | none
 - gap or limitation:
+
+## Preservation plan
+
+| type | planned | required | evidence |
+|---|---:|---|---|
+| equations | 0 | no | none |
+| code | 0 | no | none |
+| checklist | 0 | no | none |
+| self-test items | 0 | no | none |
+| author anchors | 0 | no | none |
+| citations | 0 | no | none |
 
 ## Grounding ledger
 
@@ -104,6 +117,8 @@ algorithm: sha256
 - `source snapshot` must contain a complete SHA-256 manifest for every source file used by the shape decision. A single summary hash is insufficient.
 - Every approved macro section needs a purpose, a reader question, an optional author anchor, and either an evidence reference or an explicit gap.
 - Every planned Beat needs a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs, and either an evidence reference or an explicit gap.
+- Every planned Beat must declare its `format`; when that format promises equations, code, examples, a checklist, or source fragments it must also declare the required payload types. See [rich-payload.md](./rich-payload.md).
+- The Preservation plan records information types that an accumulation note must carry through Beats and Draft. A planned item may be rendered or explicitly omitted with a reason; it may not disappear silently.
 - Macro sections may contain one or more Beats. A macro section is the article-level grouping; a Beat is the reader's conceptual transition.
 - Every approved macro section may attach at most one author anchor, and that anchor must be present in the Author anchors table with a source and locator.
 - The selected Article intent must be visible in the artifact and must control depth/compression decisions; it must not be inferred silently from the title.

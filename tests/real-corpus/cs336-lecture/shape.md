@@ -11,8 +11,8 @@ algorithm: sha256
 | path | sha256 |
 |---|---|
 | chatgpt-summary.md | 1550796298f22edfccae86745680cfac444fb2dc296657700f5c8091e083e2c0 |
-| my-notes.md | d5cc78c6da6e561dee0751ec3bf8da2de1f51dfe26d0c20b646d9fe85e6f95ae |
-| official-notes.md | 13902e6deff67c3b49c7f307bd68486bc31eafe6634604f14108508c50760821 |
+| my-notes.md | 57f1cf1e71e71255ac74a93d8810c9337155f7a701b98f46e6a7971d777bc212 |
+| official-notes.md | 596a13a76326607d65e084cb7fe59580177a05e1063fc2d8e0dc7882be3fa491 |
 
 ## Working title
 
@@ -50,6 +50,7 @@ algorithm: sha256
 - depends_on: attention basics
 - introduces: K/V sharing
 - evidence references: C01
+- required payload: equations, code
 - claim states: verified
 - format: prose
 - gap or limitation: fixture 不覆盖完整模型配置
@@ -78,9 +79,28 @@ algorithm: sha256
 - depends_on: serving trade-off
 - introduces: evidence boundary
 - evidence references: C03
+- required payload: checklist
+- author anchor: A01 | preserve first-person boundary choice
 - claim states: chosen
 - format: prose
 - gap or limitation: 没有 RMSNorm 原始实验
+
+## Author anchors
+
+| id | kind | source | locator | content | used_by |
+|---|---|---|---|---|---|
+| A01 | decision | my-notes.md | Chosen boundary | I want to explain the K/V sharing mechanism, then record the serving implication without claiming a universal quality result. | Beat 2.1 |
+
+## Preservation plan
+
+| type | planned | required | evidence |
+|---|---:|---|---|
+| equations | 1 | yes | C01 |
+| code | 1 | yes | C01 |
+| checklist | 1 | yes | C03 |
+| self-test items | 1 | yes | C03 |
+| author anchors | 1 | yes | C03 |
+| citations | 3 | yes | C01, C02, C03 |
 
 ## Evidence ledger
 

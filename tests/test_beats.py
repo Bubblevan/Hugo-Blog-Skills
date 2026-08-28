@@ -50,6 +50,20 @@ def test_macro_sections_contain_multiple_ordered_beats() -> None:
     assert detail == "one reachable beat selected"
 
 
+def test_macro_author_anchor_is_carried_to_first_beat() -> None:
+    text = fixture("shape-macro.md").read_text(encoding="utf-8").replace(
+        "- author anchor: none", "- author anchor: A01", 1
+    )
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "shape.md"
+        path.write_text(text, encoding="utf-8")
+        shape = parse_shape(path)
+    assert shape.macro_sections[0].author_anchor == "A01"
+    assert shape.sections[0].author_anchor == "A01"
+
+
 def test_preflight_valid_shape_passes() -> None:
     result = preflight(fixture("shape-valid.md"), source("valid"))
     assert result.code == "PREFLIGHT_OK"

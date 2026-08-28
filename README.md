@@ -55,7 +55,7 @@ python tests/validate_repo.py
 
 The first check validates the alpha contracts, a representative shape artifact, all five claim states, and the immutability hash of the raw-material fixture. The second traverses every Skill, checks metadata/references/openai metadata/privacy, and uses `skills-ref validate` when that command is installed.
 
-The construction behavior is covered by `tests/test_beats.py` and `tests/test_draft.py`. The draft assembler blocks stale source snapshots, incomplete or reordered Beats, missing evidence rows, and changed/new claim IDs before writing a Hugo file. Editor quality signals are covered by `tests/test_editor.py` and `skills/blog-editor/scripts/prose_metrics.py`.
+The construction behavior is covered by `tests/test_beats.py` and `tests/test_draft.py`. Rich Payload contracts preserve equations, code, checklists/self-tests, citations, and sourced author anchors; the Draft assembler blocks stale snapshots, incomplete or reordered Beats, missing evidence rows, changed/new claim IDs, and required payload loss before writing a Hugo file. Editor quality signals are covered by `tests/test_editor.py` and `skills/blog-editor/scripts/prose_metrics.py`.
 
 ## License
 

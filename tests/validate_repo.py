@@ -15,6 +15,7 @@ REQUIRED_NEW_SKILLS = {
         "scripts/verify_snapshot.py",
         "scripts/beat_transition.py",
         "references/beat-artifact.md",
+        "references/rich-payload.md",
     ),
     "blog-draft": (
         "scripts/assemble_draft.py",

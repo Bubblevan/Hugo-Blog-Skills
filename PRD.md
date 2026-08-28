@@ -605,7 +605,7 @@ Draft and editor workflows must read the target directory's existing front matte
 
 ### FR-08: Advisory editing
 
-Editor and grammar-style checks must distinguish objective errors from subjective suggestions. Advisory mode is the default.
+Editor and grammar-style checks must distinguish objective errors from subjective suggestions. Advisory mode is the default. Knowledge-depth review also checks content retention: `Shape promised X -> Beats carried X -> Draft rendered X` for equations, code, checklists/self-tests, citations, and author anchors.
 
 ### FR-09: Read-only audit
 

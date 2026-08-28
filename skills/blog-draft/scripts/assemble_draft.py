@@ -7,7 +7,7 @@ import argparse
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 
@@ -25,6 +25,11 @@ class Beat:
     status: str
     narrative: str
     evidence_states: dict[str, str]
+    payload: dict[str, str]
+    omissions: dict[str, str]
+    author_anchor: str
+    format: str
+    required_payload: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,7 @@ class MacroSection:
     number: int
     title: str
     beat_ids: tuple[str, ...]
+    author_anchor: str = ""
 
 
 @dataclass(frozen=True)
@@ -40,6 +46,8 @@ class Shape:
     beats: tuple[Beat, ...]
     evidence_states: dict[str, str]
     snapshot: dict[str, str]
+    preservation: dict[str, tuple[int, bool]]
+    author_anchors: dict[str, str]
 
 
 def _section(text: str, heading: str) -> str:
@@ -54,6 +62,38 @@ def _snapshot(shape_text: str) -> dict[str, str]:
     if not manifest:
         raise DraftBlocked("BLOCKED_INVALID_SNAPSHOT", "Shape source snapshot is empty or malformed.")
     return manifest
+
+
+def _normalise_payload_type(value: str) -> str:
+    return re.sub(r"\s+", "_", value.strip().lower().replace("-", " "))
+
+
+def _planned_count(value: str) -> int:
+    value = value.strip()
+    if value.lower() in {"", "none", "n/a", "-"}:
+        return 0
+    if value.isdigit():
+        return int(value)
+    return len([item for item in re.split(r"[,;]", value) if item.strip()])
+
+
+def _preservation_plan(shape_text: str) -> dict[str, tuple[int, bool]]:
+    section = _section(shape_text, "Preservation plan")
+    result: dict[str, tuple[int, bool]] = {}
+    for row in re.findall(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(yes|no)\s*\|", section, re.MULTILINE | re.IGNORECASE):
+        payload_type, planned, required = row
+        if payload_type.strip().lower() == "type":
+            continue
+        result[_normalise_payload_type(payload_type)] = (_planned_count(planned), required.lower() == "yes")
+    return result
+
+
+def _author_anchors(shape_text: str) -> dict[str, str]:
+    section = _section(shape_text, "Author anchors")
+    anchors: dict[str, str] = {}
+    for row in re.findall(r"^\|\s*(A\d+)\s*\|\s*[^|]+\s*\|\s*[^|]+\s*\|\s*[^|]+\s*\|\s*([^|]+?)\s*\|", section, re.MULTILINE):
+        anchors[row[0]] = row[1].strip()
+    return anchors
 
 
 def compute_manifest(source_root: Path) -> dict[str, str]:
@@ -77,7 +117,11 @@ def _parse_shape_beats(structure: str) -> tuple[MacroSection, ...]:
             body = structure[heading.end() : end]
             beat_headings = list(re.finditer(r"^####\s+Beat\s+([0-9]+(?:\.[0-9]+)?)[.:]\s*(.+)$", body, re.MULTILINE | re.IGNORECASE))
             beat_ids = tuple(beat.group(1) for beat in beat_headings)
-            macros.append(MacroSection(int(heading.group(1)), heading.group(2).strip(), beat_ids))
+            anchor_match = re.search(r"^-\s*author anchor:\s*([^|\n]+)", body, re.MULTILINE | re.IGNORECASE)
+            anchor = anchor_match.group(1).strip() if anchor_match else ""
+            if anchor.lower() in {"none", "n/a"}:
+                anchor = ""
+            macros.append(MacroSection(int(heading.group(1)), heading.group(2).strip(), beat_ids, anchor))
         return tuple(macros)
 
     legacy_headings = list(re.finditer(r"^###\s+(\d+)[.:]\s*(.+)$", structure, re.MULTILINE))
@@ -89,10 +133,22 @@ def _shape_plans(shape_text: str, macros: tuple[MacroSection, ...]) -> tuple[Bea
     plans: list[Beat] = []
     new_headings = list(re.finditer(r"^####\s+Beat\s+([0-9]+(?:\.[0-9]+)?)[.:]\s*(.+)$", structure, re.MULTILINE | re.IGNORECASE))
     if new_headings:
+        macro_boundaries = [match.start() for match in re.finditer(r"^###\s+Macro Section\s+\d+[.:]", structure, re.MULTILINE | re.IGNORECASE)]
         for index, heading in enumerate(new_headings):
-            end = new_headings[index + 1].start() if index + 1 < len(new_headings) else len(structure)
+            following = [new_headings[index + 1].start()] if index + 1 < len(new_headings) else []
+            following.extend(boundary for boundary in macro_boundaries if boundary > heading.start())
+            end = min(following) if following else len(structure)
             body = structure[heading.end() : end]
-            plans.append(Beat(heading.group(1), heading.group(2).strip(), "planned", "", {}))
+            format_match = re.search(r"^-\s*format:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+            required_match = re.search(r"^-\s*required payload:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+            anchor_match = re.search(r"^-\s*author anchor:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+            required = tuple(_normalise_payload_type(item) for item in re.split(r"[,;]", required_match.group(1)) if item.strip()) if required_match and required_match.group(1).strip().lower() not in {"none", "n/a"} else ()
+            plans.append(Beat(
+                heading.group(1), heading.group(2).strip(), "planned", "", {}, {}, {},
+                anchor_match.group(1).split("|", 1)[0].strip() if anchor_match else "",
+                format_match.group(1).strip().lower() if format_match else "",
+                required,
+            ))
         return tuple(plans)
 
     legacy_headings = list(re.finditer(r"^###\s+(\d+)[.:]\s*(.+)$", structure, re.MULTILINE))
@@ -105,7 +161,7 @@ def _shape_plans(shape_text: str, macros: tuple[MacroSection, ...]) -> tuple[Bea
         introduces_match = re.search(r"^-\s*introduces:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
         planned_evidence = {claim_id: "" for claim_id in ids}
         # Legacy shape plans retain only the fields needed for Draft checks.
-        plans.append(Beat(heading.group(1), heading.group(2).strip(), "planned", "", planned_evidence))
+        plans.append(Beat(heading.group(1), heading.group(2).strip(), "planned", "", planned_evidence, {}, {}, "", "", ()))
     return tuple(plans)
 
 
@@ -125,7 +181,13 @@ def parse_shape(shape_path: Path) -> Shape:
     missing_ids = sorted(referenced_ids - set(evidence_states))
     if missing_ids:
         raise DraftBlocked("BLOCKED_MISSING_EVIDENCE", "Shape sections reference claims missing from the Evidence ledger: " + ", ".join(missing_ids))
-    return Shape(macros, plans, evidence_states, _snapshot(text))
+    for macro in macros:
+        if macro.author_anchor:
+            for index, plan in enumerate(plans):
+                if plan.beat_id == macro.beat_ids[0] and not plan.author_anchor:
+                    plans = plans[:index] + (replace(plan, author_anchor=macro.author_anchor),) + plans[index + 1:]
+                    break
+    return Shape(macros, plans, evidence_states, _snapshot(text), _preservation_plan(text), _author_anchors(text))
 
 
 def _beat_blocks(text: str) -> list[tuple[str, str, str]]:
@@ -134,6 +196,29 @@ def _beat_blocks(text: str) -> list[tuple[str, str, str]]:
         (item.group(1), item.group(2).strip(), text[item.end() : headings[index + 1].start() if index + 1 < len(headings) else len(text)])
         for index, item in enumerate(headings)
     ]
+
+
+def _subsection(body: str, heading: str) -> str:
+    match = re.search(rf"^###\s+{re.escape(heading)}\s*$([\s\S]*?)(?=^### |\Z)", body, re.MULTILINE | re.IGNORECASE)
+    return match.group(1).strip() if match else ""
+
+
+def _parse_payload(body: str) -> tuple[dict[str, str], dict[str, str], str]:
+    payload: dict[str, str] = {}
+    for heading in ("Explanation", "Equations", "Code", "Examples", "Checklist", "Source fragments"):
+        content = _subsection(body, heading)
+        if content:
+            payload[_normalise_payload_type(heading)] = content
+    author = _subsection(body, "Author anchor")
+    anchor_match = re.search(r"\b(A\d+)\b", author)
+    omissions: dict[str, str] = {}
+    omission = _subsection(body, "Omitted payload")
+    if omission:
+        type_match = re.search(r"^-\s*type:\s*(.+)$", omission, re.MULTILINE | re.IGNORECASE)
+        reason_match = re.search(r"^-\s*reason:\s*(.+)$", omission, re.MULTILINE | re.IGNORECASE)
+        if type_match and reason_match and reason_match.group(1).strip():
+            omissions[_normalise_payload_type(type_match.group(1))] = reason_match.group(1).strip()
+    return payload, omissions, anchor_match.group(1) if anchor_match else ""
 
 
 def parse_beats(beats_path: Path) -> tuple[Beat, ...]:
@@ -149,7 +234,11 @@ def parse_beats(beats_path: Path) -> tuple[Beat, ...]:
             claim_id: state.lower()
             for claim_id, state in re.findall(r"^\|\s*(C\d+)\s*\|\s*(verified|inferred|chosen|planned|unknown)\s*\|", evidence_body, re.MULTILINE | re.IGNORECASE)
         }
-        beats.append(Beat(beat_id, title, status, narrative, evidence_states))
+        payload, omissions, author_anchor = _parse_payload(body)
+        format_match = re.search(r"^-\s*format:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+        required_match = re.search(r"^-\s*required payload:\s*(.*)$", body, re.MULTILINE | re.IGNORECASE)
+        required = tuple(_normalise_payload_type(item) for item in re.split(r"[,;]", required_match.group(1)) if item.strip()) if required_match and required_match.group(1).strip().lower() not in {"none", "n/a"} else ()
+        beats.append(Beat(beat_id, title, status, narrative, evidence_states, payload, omissions, author_anchor, format_match.group(1).strip().lower() if format_match else "", required))
     return tuple(beats)
 
 
@@ -164,6 +253,108 @@ def parse_config(config_path: Path) -> dict[str, str]:
     if not required.issubset(values):
         raise DraftBlocked("BLOCKED_SCHEMA_UNRESOLVED", "blog-config.md does not resolve the required Hugo schema fields.")
     return values
+
+
+def _format_payload_requirements(beat: Beat) -> set[str]:
+    requirements = set(beat.required_payload)
+    format_text = beat.format.lower()
+    for token, payload_type in (
+        ("equation", "equations"),
+        ("code", "code"),
+        ("checklist", "checklist"),
+        ("example", "examples"),
+        ("source fragment", "source_fragments"),
+    ):
+        if token in format_text:
+            requirements.add(payload_type)
+    return requirements
+
+
+def _validate_beat_payload(shape: Shape, beat: Beat) -> None:
+    planned = next(item for item in shape.beats if item.beat_id == beat.beat_id)
+    required = _format_payload_requirements(planned)
+    for payload_type in required:
+        if payload_type not in beat.payload and payload_type not in beat.omissions:
+            raise DraftBlocked(
+                "BLOCKED_MISSING_PAYLOAD",
+                f"Beat {beat.beat_id} requires payload '{payload_type}' or an explicit omission reason.",
+            )
+    if planned.author_anchor and beat.author_anchor != planned.author_anchor:
+        raise DraftBlocked(
+            "BLOCKED_MISSING_AUTHOR_ANCHOR",
+            f"Beat {beat.beat_id} must carry author anchor {planned.author_anchor}.",
+        )
+
+
+def _payload_count(beat: Beat, payload_type: str) -> int:
+    content = beat.payload.get(payload_type, "")
+    if not content:
+        return 0
+    if payload_type == "code":
+        fences = len(re.findall(r"^\s*```", content, re.MULTILINE))
+        return max(1, fences // 2)
+    if payload_type in {"equations", "examples", "checklist", "source_fragments"}:
+        entries = len(re.findall(r"^\s*-\s+(?:(?:id|source|\[[ xX]\])\s*:?)", content, re.MULTILINE))
+        return entries or 1
+    return 1
+
+
+def _rendered_payload_count(rendered: str, payload_type: str, beats: tuple[Beat, ...], shape: Shape) -> int:
+    if payload_type == "code":
+        return len(re.findall(r"^\s*```", rendered, re.MULTILINE)) // 2
+    if payload_type == "equations":
+        return len(re.findall(r"^\s*-\s*id:\s*E\d+", rendered, re.MULTILINE))
+    if payload_type in {"checklist", "self_test_items"}:
+        return len(re.findall(r"^\s*-\s*\[[ xX]\]\s+", rendered, re.MULTILINE))
+    if payload_type == "author_anchors":
+        return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in rendered)
+    if payload_type == "citations":
+        citations = set()
+        for group in re.findall(r"<!-- evidence: (C\d+(?:, C\d+)*) -->", rendered):
+            citations.update(re.findall(r"C\d+", group))
+        return len(citations)
+    return sum(_payload_count(beat, payload_type) for beat in beats)
+
+
+def _retention_report(shape: Shape, beats: tuple[Beat, ...], rendered: str) -> dict[str, dict[str, object]]:
+    report: dict[str, dict[str, object]] = {}
+    for payload_type, (planned, required) in shape.preservation.items():
+        normalized = payload_type
+        if normalized == "self_test_items":
+            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
+        elif normalized == "author_anchors":
+            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
+        elif normalized == "citations":
+            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
+        else:
+            rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
+        omitted = sum(1 for beat in beats if normalized in beat.omissions)
+        status = "preserved" if rendered_count >= planned else "explicitly_omitted" if rendered_count + omitted >= planned else "incomplete"
+        report[normalized] = {
+            "planned": planned,
+            "rendered": rendered_count,
+            "explicitly_omitted": omitted,
+            "required": required,
+            "status": status,
+        }
+        if required and rendered_count + omitted < planned:
+            raise DraftBlocked(
+                "BLOCKED_CONTENT_RETENTION",
+                f"Preservation plan requires {planned} {normalized}, but only {rendered_count} rendered and {omitted} explicitly omitted.",
+            )
+    return report
+
+
+def _render_beat(beat: Beat, shape: Shape) -> str:
+    chunks = [beat.narrative.strip()]
+    for payload_type in ("explanation", "equations", "code", "examples", "checklist", "source_fragments"):
+        if beat.payload.get(payload_type):
+            chunks.append(beat.payload[payload_type].strip())
+    if beat.author_anchor:
+        content = shape.author_anchors.get(beat.author_anchor, "")
+        if content:
+            chunks.append(f"> {content}")
+    return "\n\n".join(chunk for chunk in chunks if chunk)
 
 
 def preflight(shape_path: Path, beats_path: Path, source_root: Path, config_path: Path) -> tuple[Shape, tuple[Beat, ...], dict[str, str]]:
@@ -182,6 +373,7 @@ def preflight(shape_path: Path, beats_path: Path, source_root: Path, config_path
     if any(beat.status != "done" for beat in beats):
         raise DraftBlocked("BLOCKED_INCOMPLETE_BEAT", "Every Beat must be [x] done before Draft.")
     for beat in beats:
+        _validate_beat_payload(shape, beat)
         for claim_id, state in beat.evidence_states.items():
             if claim_id not in shape.evidence_states:
                 raise DraftBlocked("BLOCKED_NEW_CLAIM_ID", f"Beat references unknown claim ID: {claim_id}")
@@ -209,10 +401,16 @@ def assemble_draft(shape_path: Path, beats_path: Path, source_root: Path, config
     by_id = {beat.beat_id: beat for beat in beats}
     for macro in shape.macro_sections:
         lines.extend([f"## {macro.title}", ""])
-        lines.append("\n\n".join(by_id[beat_id].narrative for beat_id in macro.beat_ids))
+        lines.append("\n\n".join(_render_beat(by_id[beat_id], shape) for beat_id in macro.beat_ids))
         lines.append("")
+    if shape.preservation and "citations" in shape.preservation:
+        evidence_ids = sorted({claim_id for beat in beats for claim_id in beat.evidence_states})
+        if evidence_ids:
+            lines.append(f"<!-- evidence: {', '.join(evidence_ids)} -->")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    rendered = "\n".join(lines).rstrip() + "\n"
+    retention = _retention_report(shape, beats, rendered)
+    output_path.write_text(rendered, encoding="utf-8")
     return {
         "created_file": str(output_path),
         "filename_pattern": config["filename_pattern"],
@@ -221,7 +419,8 @@ def assemble_draft(shape_path: Path, beats_path: Path, source_root: Path, config
         "beats": len(beats),
         "evidence_ids": sorted({claim_id for beat in beats for claim_id in beat.evidence_states}),
         "preflight": "PASS",
-        "checks": ["approved_shape", "fresh_source_snapshot", "one_completed_beat_per_planned_beat", "shape_beat_order_match", "evidence_state_inheritance", "hugo_schema_resolved"],
+        "checks": ["approved_shape", "fresh_source_snapshot", "one_completed_beat_per_planned_beat", "shape_beat_order_match", "evidence_state_inheritance", "content_retention", "hugo_schema_resolved"],
+        "content_retention": retention,
         "unresolved_items": [],
         "recommended_next_skill": "blog-editor",
     }

@@ -12,6 +12,8 @@
 ### 2. Knowledge depth
 
 - equations define variables and explain the mathematical change;
+- content-retention: compare `Shape promised X -> Beats carried X -> Draft rendered X` for equations, code, checklists/self-tests, author anchors, and citations;
+- flag any required payload that disappeared without an explicit omission reason.
 - each derivation connects equation → interpretation → mechanism → consequence when the article relies on it;
 - prerequisite concepts are either grounded locally or linked to a verified internal source.
 

@@ -16,6 +16,7 @@ Transform raw material into a separate, reviewable shape artifact. Shape answers
 - Treat any optional `content-map.md` entry as context, not as evidence.
 - Choose a separate output path, normally `shape/<slug>.md` in the target blog's local state.
 - Read the vendored contracts in `references/claim-state.md`, `references/grounding-ledger.md`, `references/evidence-ledger.md`, and `references/source-snapshot.md` before creating the artifact.
+- Read `references/rich-payload.md` before choosing equation, code, example, checklist, source-fragment, or author-anchor payloads.
 - Read `references/article-intent.md` and `references/author-anchor.md` when intent or author presence is part of the request.
 
 If the input or configuration is missing, stop and report the missing prerequisite. Do not silently scan an unrelated directory or infer the site's schema.
@@ -26,9 +27,9 @@ If the input or configuration is missing, stop and report the missing prerequisi
 2. Extract an evidence inventory: observed events, commands, code identifiers, results, citations, interpretations, choices, plans, and unknowns. Preserve exact technical tokens.
 3. State the selected article intent, the reader's likely prerequisites, and the one reader problem the article will solve. Mark assumptions that still need author confirmation.
 4. Propose 2-3 candidate openings with distinct theses. For each, state the anchor evidence, reader promise, and risk of overclaiming.
-5. Recommend one bounded structure. Give every macro section a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs such as `C01`, an optional sourced author anchor, a claim state, and an explicit gap or limitation.
+5. Recommend one bounded structure. Give every macro section a purpose, a reader question, an optional sourced author anchor, a format, and an explicit gap or limitation. Inside it, give every Beat `depends_on`, exactly one `introduces` concept, evidence IDs such as `C01`, a format, required payload types when applicable, a claim state, and an explicit gap or limitation.
 6. Write one structured `Grounding ledger` for the article. Do not maintain a second free-text `Grounded concepts` list; the ledger is the source of truth for concepts already grounded and their dependencies.
-7. Record format decisions (prose, list, table, callout, diagram, or code) and why each format serves the evidence.
+7. Record format decisions (prose, list, table, callout, diagram, or code) and why each format serves the evidence. Add a Preservation plan for accumulation notes so rich information types cannot disappear during Draft.
 8. Ask for approval of the article path when the user has not already approved it. Before writing the artifact, re-read the input and the output path.
 9. Write or update only the separate shape artifact using the contract in [shape-artifact.md](references/shape-artifact.md). Include the complete source manifest and evidence ledger. Preserve prior approved decisions during incremental edits.
 10. Re-read the complete artifact, compare the complete source manifest with the current source, and report unresolved gaps and checks actually run.

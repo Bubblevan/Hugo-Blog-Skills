@@ -50,6 +50,7 @@ The current `Selector` contract is limited to handler selection: it covers exact
 - evidence references: C01
 - claim states: verified, inferred
 - format: prose plus code block
+- required payload: code
 - gap or limitation: tests do not cover retry behavior
 
 ### 2. Why selection and retry are separate
