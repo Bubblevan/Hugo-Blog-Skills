@@ -45,7 +45,9 @@ The current `Selector` contract is limited to handler selection: it covers exact
 ### 1. The observed selector contract
 - purpose: establish the concrete behavior supported by the current test run
 - reader question: what does the selector currently guarantee?
-- evidence references: `raw-material.md` → Observed run; command and exact result
+- depends_on: Python test execution
+- introduces: selector contract
+- evidence references: C01
 - claim states: verified, inferred
 - format: prose plus code block
 - gap or limitation: tests do not cover retry behavior
@@ -53,7 +55,9 @@ The current `Selector` contract is limited to handler selection: it covers exact
 ### 2. Why selection and retry are separate
 - purpose: explain the author's current boundary decision
 - reader question: why is retry policy not part of this contract?
-- evidence references: `raw-material.md` → Decision
+- depends_on: selector contract
+- introduces: retry boundary
+- evidence references: C03
 - claim states: chosen
 - format: prose
 - gap or limitation: no retry design has been evaluated
@@ -61,7 +65,9 @@ The current `Selector` contract is limited to handler selection: it covers exact
 ### 3. The next experiment
 - purpose: mark the planned registry fixture without presenting it as done
 - reader question: what evidence is still needed?
-- evidence references: `raw-material.md` → Planned work
+- depends_on: retry boundary
+- introduces: registry fixture plan
+- evidence references: C04
 - claim states: planned, unknown
 - format: list
 - gap or limitation: no performance measurement was recorded
@@ -76,12 +82,11 @@ The current `Selector` contract is limited to handler selection: it covers exact
 | C04 | a real registry fixture will be added later | planned | raw-material.md | Planned work |
 | C05 | no performance measurement was recorded | unknown | raw-material.md | Planned work |
 
-## Grounded concepts
+## Grounding ledger
 
-- exact-match selection — observed test — grounded / verified
-- no-match result — observed test — grounded / verified
-- malformed registry entry — observed test — grounded / verified
-- retry policy is separate from selection — author decision — grounded / chosen
+| concept | state | evidence | introduced_by | depends_on | next_reachable | unresolved |
+|---|---|---|---|---|---|---|
+| Python test execution | grounded | C01 | prerequisite | none | selector contract | none |
 
 ## New concepts to ground later
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic pre-flight and reachability helpers for Writing Beats."""
+"""Deterministic pre-flight and strict-order helpers for Writing Beats."""
 
 from __future__ import annotations
 
@@ -82,12 +82,13 @@ def parse_shape(shape_path: Path) -> ShapeContract:
             )
         )
 
-    grounding = _section(text, "Grounded concepts")
+    grounding = _section(text, "Grounding ledger")
     grounded: set[str] = set()
-    for line in grounding.splitlines():
-        match = re.match(r"^-\s*(.+?)\s*\[state:\s*grounded\]\s*$", line.strip(), re.IGNORECASE)
-        if match:
-            grounded.add(match.group(1).strip().strip("`").lower())
+    row_pattern = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(grounded)\s*\|", re.IGNORECASE | re.MULTILINE)
+    for match in row_pattern.finditer(grounding):
+        concept = match.group(1).strip().lower()
+        if concept != "concept":
+            grounded.add(concept)
 
     evidence = _section(text, "Evidence ledger")
     evidence_ids = frozenset(re.findall(r"^\|\s*(C\d+)\s*\|", evidence, re.MULTILINE))
@@ -128,6 +129,9 @@ def preflight(shape_path: Path, source_root: Path) -> PreflightResult:
     if missing:
         return PreflightResult("BLOCKED_MISSING_EVIDENCE", "Missing evidence ledger rows: " + ", ".join(missing), shape)
 
+    if any(len(section.introduces) != 1 for section in shape.sections):
+        return PreflightResult("BLOCKED_INVALID_SHAPE", "Every approved section must introduce exactly one concept.", shape)
+
     if _has_cycle(shape.sections):
         return PreflightResult("BLOCKED_CIRCULAR_DEPENDENCY", "Shape section dependencies contain a cycle.", shape)
 
@@ -139,12 +143,38 @@ def reachable_sections(
     grounded: set[str] | frozenset[str],
     completed: set[int] | frozenset[int],
 ) -> tuple[BeatSection, ...]:
-    """Return ordered, incomplete sections whose dependencies are grounded."""
+    """Return dependency-satisfied sections for diagnostics only, never selection."""
     return tuple(
         section
         for section in shape.sections
         if section.number not in completed and set(section.dependencies).issubset(grounded)
     )
+
+
+def next_section(
+    shape: ShapeContract,
+    completed: set[int] | frozenset[int],
+) -> BeatSection | None:
+    """Return the first incomplete section in the approved Shape order."""
+    return next((section for section in shape.sections if section.number not in completed), None)
+
+
+def validate_next_section(
+    shape: ShapeContract,
+    grounded: set[str] | frozenset[str],
+    completed: set[int] | frozenset[int],
+) -> tuple[bool, str]:
+    section = next_section(shape, completed)
+    if section is None:
+        return False, "All beats completed"
+    missing = sorted(set(section.dependencies) - set(grounded))
+    if missing:
+        return False, "BLOCKED_GROUNDING_GAP: " + ", ".join(missing)
+    if len(section.introduces) != 1:
+        return False, "a beat must introduce exactly one concept"
+    if section.introduces[0] in set(grounded):
+        return False, "beat concept is already grounded"
+    return True, "next approved section is reachable"
 
 
 def validate_one_beat(
@@ -153,12 +183,13 @@ def validate_one_beat(
     grounded_before: set[str] | frozenset[str],
     completed: set[int] | frozenset[int],
 ) -> tuple[bool, str]:
-    """Validate that one selected section is reachable and introduces one concept."""
-    candidates = reachable_sections(shape, grounded_before, completed)
-    selected = [section for section in candidates if section.number == selected_number]
-    if not selected:
-        return False, "selected beat is not reachable"
-    section = selected[0]
-    if len(section.introduces) != 1:
-        return False, "a beat must introduce exactly one concept"
+    """Validate that the selected section is the next ordered, reachable section."""
+    section = next_section(shape, completed)
+    if section is None:
+        return False, "All beats completed"
+    if selected_number != section.number:
+        return False, "selected beat is not the next approved section"
+    valid, detail = validate_next_section(shape, grounded_before, completed)
+    if not valid:
+        return False, detail
     return True, "one reachable beat selected"

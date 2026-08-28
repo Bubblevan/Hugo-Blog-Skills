@@ -34,15 +34,15 @@ Do not write, append, or modify a beat artifact before all four checks pass. Use
 
 2. **Reconstruct the grounded concept set:** Initialize it from the shape's `Grounded concepts` list. Add concepts from previously completed beats only when their status is `[x] done` and their evidence references are present.
 
-3. **Determine reachable beats:** For each ordered section, compute whether `dependencies(section) ⊆ grounded_set`. Exclude sections already completed. If no section is reachable, report `All beats completed` or the blocking dependencies and STOP.
+3. **Determine the next beat:** Select the first incomplete section in the approved Shape order. Validate `dependencies(next_section) ⊆ grounded_set`. `reachable_sections` may be computed for diagnostics, but a later reachable section is never selectable. If the first incomplete section is blocked, report `BLOCKED_GROUNDING_GAP` and STOP for Shape repair. If none remains, report `All beats completed` and STOP.
 
-4. **Propose candidate beats:** Show at most three reachable sections with a short description. Ask the user to select one. Do not silently choose among multiple candidates.
+4. **Propose the next beat:** Show only the next approved section with a short description and ask the user to confirm it. Do not offer later sections as alternatives and do not silently reorder the Shape.
 
 5. **Write exactly one beat:** State what the reader knows before the beat, introduce exactly one new grounded concept, reference evidence ledger IDs, write 1-3 paragraphs, and end with a clear transition. Mark the beat `ready_for_review`.
 
 6. **Wait for user approval:** Do not proceed to another beat without explicit approval. After approval, mark only that beat `[x] done`, update the grounding ledger with its newly introduced concept and dependencies, then return to reachability.
 
-7. **Completion report:** Report total beats written, evidence ledger IDs referenced, gaps/limitations, and any source or grounding checks not run.
+7. **Completion report:** Report total beats written, evidence ledger IDs with inherited states, gaps/limitations, and any source or grounding checks not run.
 
 ## Beat artifact format
 
@@ -77,6 +77,6 @@ Write to `beats/<slug>.md` using the contract in [beat-artifact.md](references/b
 - Do not introduce concepts not planned in Shape.
 - Do not write final Hugo Markdown.
 - Do not batch multiple beats without approval.
-- Do not proceed if the source snapshot is stale.
-- Do not upgrade evidence state, such as `planned` to `verified`.
+- Do not proceed if the source snapshot is stale. `source_root` must be the exact raw-material source set used by Shape, not the whole blog repository.
+- Do not upgrade evidence state, such as `planned` to `verified`; copy the inherited state into the beat Evidence references table.
 - Do not perform Research, Shape, SEO, Humanizer, prose polishing, or conclusion generation.

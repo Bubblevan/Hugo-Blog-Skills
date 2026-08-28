@@ -42,19 +42,24 @@ algorithm: sha256
 ### 1. <section title>
 - purpose:
 - reader question:
+- depends_on: <concepts or none>
+- introduces: <exactly one concept>
 - evidence references:
 - claim states: verified | inferred | chosen | planned | unknown
 - format: prose | list | table | callout | diagram | code
 - gap or limitation:
+
+## Grounding ledger
+
+| concept | state | evidence | introduced_by | depends_on | next_reachable | unresolved |
+|---|---|---|---|---|---|---|
+| <concept> | grounded | C01 | prerequisite or section | none | <concept> | none |
 
 ## Evidence ledger
 
 | id | statement | state | evidence | locator |
 |---|---|---|---|---|
 | C01 | <claim or decision> | verified | <source path> | <heading/line/command> |
-
-## Grounded concepts
-- concept — evidence reference — state
 
 ## New concepts to ground later
 - concept — why needed — prerequisite/evidence needed
@@ -74,10 +79,11 @@ algorithm: sha256
 
 ## Contract rules
 
-- `working title`, `thesis`, `audience prerequisites`, candidate openings, approved structure, grounded concepts, evidence references, missing material, out-of-scope items, and format decisions are mandatory.
+- `working title`, `thesis`, `audience prerequisites`, candidate openings, approved structure, grounding ledger, evidence references, missing material, out-of-scope items, and format decisions are mandatory.
 - `source snapshot` must contain a complete SHA-256 manifest for every source file used by the shape decision. A single summary hash is insufficient.
-- Every approved section needs a purpose and either an evidence reference or an explicit gap.
+- Every approved section needs a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs, and either an evidence reference or an explicit gap.
 - The evidence ledger is mandatory and must map every material claim or decision to a state and a concrete source locator.
+- The grounding ledger is the only source of truth for the concepts grounded before Beats. Each row must name its evidence, introducing section, dependencies, next reachable concepts, and unresolved issue.
 - `verified`, `inferred`, `chosen`, `planned`, and `unknown` must retain their meanings from [claim-state.md](./claim-state.md).
 - The grounding ledger must use the vocabulary and evidence mapping from [grounding-ledger.md](./grounding-ledger.md) and [evidence-ledger.md](./evidence-ledger.md).
 - Evidence references point to a source fragment, file, command, log, citation, or author decision. A vague “research” label is not enough.

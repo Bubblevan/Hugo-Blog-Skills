@@ -28,7 +28,7 @@ Explain the current selector boundary before discussing retry policy.
 ### 2. Selection contract
 - purpose: explain exact match and no-match behavior
 - reader question: what does the selector guarantee?
-- depends_on: request boundary
+- depends_on: none
 - introduces: selector contract
 - evidence references: C02
 - claim states: verified

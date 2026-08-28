@@ -14,7 +14,7 @@ Transform raw material into a separate, reviewable shape artifact. Shape answers
 - Require an explicit raw-material path or an approved research/topic artifact.
 - Treat any optional `content-map.md` entry as context, not as evidence.
 - Choose a separate output path, normally `shape/<slug>.md` in the target blog's local state.
-- Read the vendored contracts in `references/claim-state.md`, `references/grounding-ledger.md`, and `references/evidence-ledger.md` before creating the artifact.
+- Read the vendored contracts in `references/claim-state.md`, `references/grounding-ledger.md`, `references/evidence-ledger.md`, and `references/source-snapshot.md` before creating the artifact.
 
 If the input or configuration is missing, stop and report the missing prerequisite. Do not silently scan an unrelated directory or infer the site's schema.
 
@@ -24,8 +24,8 @@ If the input or configuration is missing, stop and report the missing prerequisi
 2. Extract an evidence inventory: observed events, commands, code identifiers, results, citations, interpretations, choices, plans, and unknowns. Preserve exact technical tokens.
 3. State the reader's likely prerequisites and the one reader problem the article will solve. Mark assumptions that still need author confirmation.
 4. Propose 2-3 candidate openings with distinct theses. For each, state the anchor evidence, reader promise, and risk of overclaiming.
-5. Recommend one bounded structure. Give every section a purpose, a reader question, an evidence reference, a claim state, and an explicit gap or limitation.
-6. Record grounded concepts separately from concepts that the article would introduce. Do not add a concept merely because it would make the outline sound complete.
+5. Recommend one bounded structure. Give every section a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs such as `C01`, a claim state, and an explicit gap or limitation.
+6. Write one structured `Grounding ledger` for the article. Do not maintain a second free-text `Grounded concepts` list; the ledger is the source of truth for concepts already grounded and their dependencies.
 7. Record format decisions (prose, list, table, callout, diagram, or code) and why each format serves the evidence.
 8. Ask for approval of the article path when the user has not already approved it. Before writing the artifact, re-read the input and the output path.
 9. Write or update only the separate shape artifact using the contract in [shape-artifact.md](references/shape-artifact.md). Include the complete source manifest and evidence ledger. Preserve prior approved decisions during incremental edits.
@@ -49,7 +49,7 @@ The shape artifact may contain headings and short planning notes, but it must no
 - Do not finalize Hugo front matter, filenames, internal links, or publication status.
 - Do not force every source fragment into the article. Record discarded material and why when it could otherwise be mistaken for an omission.
 - Treat paths, commands, error messages, identifiers, dates, counts, and citations as evidence-bearing tokens.
-- If a source claim cannot be mapped to evidence, mark it `unknown` or add it to `missing material`.
+- If a source claim cannot be mapped to evidence, mark it `unknown` or add it to `missing material`. Do not emit a section without `depends_on`, `introduces`, and evidence IDs.
 
 ## Handoff
 

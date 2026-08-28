@@ -11,7 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 REQUIRED_NEW_SKILLS = {
-    "writing-beats": ("scripts/verify_snapshot.py", "references/beat-artifact.md"),
+    "writing-beats": (
+        "scripts/verify_snapshot.py",
+        "scripts/beat_transition.py",
+        "references/beat-artifact.md",
+    ),
 }
 
 

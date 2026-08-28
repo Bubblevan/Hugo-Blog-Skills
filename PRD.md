@@ -713,7 +713,8 @@ Must contain:
 - audience prerequisites;
 - candidate opening options;
 - approved structure;
-- grounded concepts;
+- structured grounding ledger as the only source of grounded concepts;
+- for every approved section: `depends_on`, exactly one `introduces`, and `Cxx` evidence references;
 - evidence references;
 - complete SHA-256 source snapshot manifest;
 - evidence ledger mapping claims to sources and locators;
@@ -732,6 +733,7 @@ Must contain, for each beat:
 - source fragments used;
 - accepted text path or location;
 - next reachable beats;
+- inherited evidence state for every referenced claim;
 - unresolved issue.
 
 ### 13.5 Draft report
@@ -812,9 +814,25 @@ Given a raw material file, run Shape. The raw file hash must be unchanged, and a
 
 Given a draft that uses an undefined term in Beat 2, Beats must either insert a grounding beat or block the transition. It must not silently write Beat 2 as-is.
 
+#### Test 2a: Producer-consumer handoff
+
+Given the actual Shape fixture produced by `writing-shape`, Beats must parse its section dependencies, single introduced concepts, structured grounding ledger, evidence IDs, and source manifest without a Beats-only rewrite.
+
+#### Test 2b: Strict section order
+
+Given multiple dependency-satisfied sections, Beats may report later sections for diagnostics but must select only the first incomplete approved section. If that section is blocked, it must return `BLOCKED_GROUNDING_GAP` rather than skip ahead.
+
 #### Test 3: Evidence preservation
 
 Given a claim with a number and timestamp, Editor may improve surrounding prose but must preserve the number and timestamp unless the user explicitly changes them.
+
+#### Test 3a: Beat artifact transition
+
+Given an existing beat artifact, appending a candidate must increase the beat count by exactly one, preserve all previous accepted beat blocks byte-for-byte, and mark the new beat `ready_for_review`. Approval may change only one target status from `ready_for_review` to `done` plus the grounding ledger.
+
+#### Test 3b: Evidence state inheritance
+
+Given a Shape ledger row with state `planned`, the Beat evidence table must carry `planned`; a structural validator must reject `verified` until a later evidence update changes the source ledger.
 
 #### Test 4: Schema preservation
 

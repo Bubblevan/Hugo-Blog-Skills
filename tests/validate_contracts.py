@@ -64,7 +64,7 @@ def check_shape_fixture() -> None:
         "## Source snapshot",
         "## Approved structure",
         "## Evidence ledger",
-        "## Grounded concepts",
+        "## Grounding ledger",
         "## New concepts to ground later",
         "## Missing material",
         "## Out of scope",
@@ -72,6 +72,9 @@ def check_shape_fixture() -> None:
     )
     for heading in required:
         assert heading in shape, f"shape fixture lacks {heading}"
+    assert shape.count("- depends_on:") == 3
+    assert shape.count("- introduces:") == 3
+    assert len(re.findall(r"- evidence references: C\d+", shape)) == 3
     for state in ("verified", "inferred", "chosen", "planned", "unknown"):
         assert state in shape, f"shape fixture does not exercise claim state {state}"
     digest_rows = re.findall(r"\| raw-material\.md \| ([0-9a-f]{64}) \|", shape)
