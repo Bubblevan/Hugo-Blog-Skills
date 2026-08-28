@@ -473,6 +473,7 @@ frontmatter:
 
 state:
   local_dir: <gitignored path outside the public Skill Pack>
+  article_intent: <local or per-article artifact>
   source_set: <local_dir>/source-set.md
   research_dir: <local_dir>/research
   content_map: <local_dir>/content-map.md
@@ -509,6 +510,8 @@ Every material claim or explicit design decision must appear in an evidence ledg
 The canonical definitions live in `contracts/source-set.md`, `contracts/source-snapshot.md`, `contracts/evidence-ledger.md`, `contracts/claim-state.md`, and `contracts/grounding-ledger.md`. Each Skill vendors those files into its own `references/` directory so the Skill remains independently distributable.
 
 The Source Set contract records material provenance. Raw material is not necessarily evidence: LLM summaries and chat exports are `derived` context, while official documents, source code, test logs, command output, and commit diffs may be `primary` or `direct` evidence. A derived source cannot alone upgrade a claim to `verified`.
+
+Article intent is a separate input contract with three modes: `accumulation-note`, `project-recap`, and `distilled-essay`. Author anchors are optional source-backed records for questions, decisions, failures, experiments, connections, and open problems. They preserve author presence without inventing personal experience.
 
 ### 9.4 Claim state vocabulary
 

@@ -35,6 +35,8 @@ def check_required_contracts() -> None:
         "contracts/grounding-ledger.md",
         "contracts/source-snapshot.md",
         "contracts/evidence-ledger.md",
+        "contracts/article-intent.md",
+        "contracts/author-anchor.md",
         "skills/writing-shape/references/shape-artifact.md",
     ):
         assert (ROOT / relative).is_file(), f"missing contract: {relative}"
@@ -95,12 +97,24 @@ def check_source_immutability_fixture() -> None:
     )
 
 
+def check_article_intent_contracts() -> None:
+    intent = read(ROOT / "contracts" / "article-intent.md")
+    anchors = read(ROOT / "contracts" / "author-anchor.md")
+    for mode in ("accumulation-note", "project-recap", "distilled-essay"):
+        assert f"`{mode}`" in intent, f"article intent missing {mode}"
+    for kind in ("question", "misconception", "surprise", "decision", "failure", "experiment", "preference", "connection", "open_problem"):
+        assert f"`{kind}`" in anchors, f"author anchor missing {kind}"
+    assert "invent_personal_experience: false" in intent
+    assert "invent a first-person story" in anchors
+
+
 def main() -> None:
     check_skill_metadata()
     check_required_contracts()
     check_vendored_contracts()
     check_shape_fixture()
     check_source_immutability_fixture()
+    check_article_intent_contracts()
     print("alpha contract checks passed")
 
 

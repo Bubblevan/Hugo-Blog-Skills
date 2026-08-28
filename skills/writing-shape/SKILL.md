@@ -11,10 +11,12 @@ Transform raw material into a separate, reviewable shape artifact. Shape answers
 
 - Resolve the target blog's `blog-config.md` first when working against a real Hugo site.
 - Read the configured writing rules before interpreting the material.
+- Resolve or confirm one `article-intent` mode: `accumulation-note`, `project-recap`, or `distilled-essay`.
 - Require an explicit raw-material path or an approved research/topic artifact.
 - Treat any optional `content-map.md` entry as context, not as evidence.
 - Choose a separate output path, normally `shape/<slug>.md` in the target blog's local state.
 - Read the vendored contracts in `references/claim-state.md`, `references/grounding-ledger.md`, `references/evidence-ledger.md`, and `references/source-snapshot.md` before creating the artifact.
+- Read `references/article-intent.md` and `references/author-anchor.md` when intent or author presence is part of the request.
 
 If the input or configuration is missing, stop and report the missing prerequisite. Do not silently scan an unrelated directory or infer the site's schema.
 
@@ -22,9 +24,9 @@ If the input or configuration is missing, stop and report the missing prerequisi
 
 1. Snapshot the complete source file tree with a SHA-256 manifest. Read the entire input pile before proposing structure. Never write into the source directory.
 2. Extract an evidence inventory: observed events, commands, code identifiers, results, citations, interpretations, choices, plans, and unknowns. Preserve exact technical tokens.
-3. State the reader's likely prerequisites and the one reader problem the article will solve. Mark assumptions that still need author confirmation.
+3. State the selected article intent, the reader's likely prerequisites, and the one reader problem the article will solve. Mark assumptions that still need author confirmation.
 4. Propose 2-3 candidate openings with distinct theses. For each, state the anchor evidence, reader promise, and risk of overclaiming.
-5. Recommend one bounded structure. Give every section a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs such as `C01`, a claim state, and an explicit gap or limitation.
+5. Recommend one bounded structure. Give every macro section a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs such as `C01`, an optional sourced author anchor, a claim state, and an explicit gap or limitation.
 6. Write one structured `Grounding ledger` for the article. Do not maintain a second free-text `Grounded concepts` list; the ledger is the source of truth for concepts already grounded and their dependencies.
 7. Record format decisions (prose, list, table, callout, diagram, or code) and why each format serves the evidence.
 8. Ask for approval of the article path when the user has not already approved it. Before writing the artifact, re-read the input and the output path.

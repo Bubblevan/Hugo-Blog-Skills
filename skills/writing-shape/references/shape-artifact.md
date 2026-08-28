@@ -11,6 +11,13 @@ The shape artifact is a planning hand-off, not article prose. It may be created 
 - state: proposed | approved | superseded
 - last reviewed: <date>
 
+## Article intent
+
+- mode: accumulation-note | project-recap | distilled-essay
+- goal: ...
+- knowledge policy: ...
+- author presence policy: ...
+
 ## Source snapshot
 
 algorithm: sha256
@@ -45,6 +52,7 @@ algorithm: sha256
 - depends_on: <concepts or none>
 - introduces: <exactly one concept>
 - evidence references:
+- author anchor: A01 | none
 - claim states: verified | inferred | chosen | planned | unknown
 - format: prose | list | table | callout | diagram | code
 - gap or limitation:
@@ -60,6 +68,12 @@ algorithm: sha256
 | id | statement | state | evidence | locator |
 |---|---|---|---|---|
 | C01 | <claim or decision> | verified | <source path> | <heading/line/command> |
+
+## Author anchors
+
+| id | kind | source | locator | content | used_by |
+|---|---|---|---|---|---|
+| A01 | decision | <source path> | <locator> | <sourced author presence> | macro section or none |
 
 ## New concepts to ground later
 - concept — why needed — prerequisite/evidence needed
@@ -82,6 +96,8 @@ algorithm: sha256
 - `working title`, `thesis`, `audience prerequisites`, candidate openings, approved structure, grounding ledger, evidence references, missing material, out-of-scope items, and format decisions are mandatory.
 - `source snapshot` must contain a complete SHA-256 manifest for every source file used by the shape decision. A single summary hash is insufficient.
 - Every approved section needs a purpose, a reader question, `depends_on`, exactly one `introduces` concept, evidence IDs, and either an evidence reference or an explicit gap.
+- Every approved macro section may attach at most one author anchor, and that anchor must be present in the Author anchors table with a source and locator.
+- The selected Article intent must be visible in the artifact and must control depth/compression decisions; it must not be inferred silently from the title.
 - The evidence ledger is mandatory and must map every material claim or decision to a state and a concrete source locator.
 - The grounding ledger is the only source of truth for the concepts grounded before Beats. Each row must name its evidence, introducing section, dependencies, next reachable concepts, and unresolved issue.
 - `verified`, `inferred`, `chosen`, `planned`, and `unknown` must retain their meanings from [claim-state.md](./claim-state.md).

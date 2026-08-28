@@ -77,6 +77,8 @@ The `SKILL.md` files contain only the trigger, workflow, guardrails, and hand-of
 
 The construction slice includes `writing-shape`, `writing-beats`, and `blog-draft`. Its behavioral fixtures live under `tests/real-corpus/` and cover a sanitized CS336 lecture note and a Hi-Agent implementation recap. `blog-draft` performs deterministic preflight and minimal assembly only; it does not expand the approved knowledge boundary.
 
+Article intent is a shared input rather than a new Skill. `accumulation-note`, `project-recap`, and `distilled-essay` select different compression and author-presence policies. Optional author anchors are source-backed records consumed by Shape, Draft, and Editor; they never authorize invented first-person experience.
+
 ## Responsibility boundaries
 
 | Skill | Owns | Produces | Must not do |

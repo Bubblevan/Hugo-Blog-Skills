@@ -2,6 +2,8 @@
 
 Raw material is not necessarily evidence. A Source Set records what each input is, why it is present, and what kind of claim it may support.
 
+Article intent and author anchors are source-set metadata. They describe the desired knowledge depth and the author's recorded perspective; they do not upgrade derived material to verified evidence.
+
 ## Format
 
 ```markdown
@@ -49,3 +51,7 @@ Rules:
 - `llm-summary`, `chat-export`, and other `derived` material may provide keywords, context, and candidate explanations, but cannot alone support `verified`.
 - Every path in the manifest must exist under the exact source-set root used by Shape, unless the row explicitly records an external citation.
 - Keep the manifest with the source pile. Do not infer provenance from a filename alone.
+
+## Author anchors
+
+When the source pile contains author questions, decisions, mistakes, experiments, preferences, connections, or open problems, record them in the [author-anchor.md](./author-anchor.md) format. An author anchor must have a source and locator. It is valid to record no anchor when the source pile contains no such material.

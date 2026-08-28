@@ -21,7 +21,7 @@ blog-config → writing-shape → writing-beats → blog-draft → blog-editor
 
 The current implementation covers the first construction slice through `blog-draft`: shared contracts, `writing-shape`, `writing-beats`, deterministic draft preflight/assembly, and two sanitized real-corpus fixtures. The older six Skills remain as v0.1 compatibility material; they are not treated as the final v0.2 architecture.
 
-Skills compose through inspectable artifacts such as `source-set.md`, `shape/<slug>.md`, `beats/<slug>.md`, and `voice-profile.md`, not through a harness-specific chain of agent calls.
+Skills compose through inspectable artifacts such as `source-set.md`, `article-intent.md`, `shape/<slug>.md`, `beats/<slug>.md`, and `voice-profile.md`, not through a harness-specific chain of agent calls. Article intent controls knowledge depth; sourced author anchors preserve personal presence without fabricated experience.
 
 The canonical source is `skills/`. Installers and harness-specific adapters may copy these folders into `.agents/skills/`, `.claude/skills/`, or another supported discovery path.
 
