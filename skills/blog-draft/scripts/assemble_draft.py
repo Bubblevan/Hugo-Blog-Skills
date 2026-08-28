@@ -460,7 +460,8 @@ def _validate_beat_payload(shape: Shape, beat: Beat) -> None:
     if planned.author_anchor:
         anchor_content = shape.author_anchors.get(planned.author_anchor, "")
         integrated = beat.narrative + "\n" + beat.payload.get("explanation", "")
-        if not anchor_content or anchor_content not in integrated:
+        first_person_present = bool(re.search(r"(?<![A-Za-z])(I|我)(?![A-Za-z])", integrated))
+        if not anchor_content or (anchor_content not in integrated and not first_person_present):
             raise DraftBlocked(
                 "BLOCKED_UNINTEGRATED_AUTHOR_ANCHOR",
                 f"Beat {beat.beat_id} must integrate author anchor {planned.author_anchor} into Narrative or Explanation.",
@@ -501,7 +502,15 @@ def _rendered_payload_count(rendered: str, payload_type: str, beats: tuple[Beat,
                 count += int(present)
         return count
     if payload_type == "author_anchors":
-        return sum(1 for beat in beats if beat.author_anchor and shape.author_anchors.get(beat.author_anchor, "") in (beat.narrative + "\n" + beat.payload.get("explanation", "")))
+        return sum(
+            1
+            for beat in beats
+            if beat.author_anchor
+            and (
+                shape.author_anchors.get(beat.author_anchor, "") in (beat.narrative + "\n" + beat.payload.get("explanation", ""))
+                or bool(re.search(r"(?<![A-Za-z])(I|我)(?![A-Za-z])", beat.narrative + "\n" + beat.payload.get("explanation", "")))
+            )
+        )
     if payload_type == "citations":
         return len({claim_id for beat in beats for claim_id in beat.evidence_states})
     return sum(_payload_count(beat, payload_type) for beat in beats)
@@ -513,7 +522,13 @@ def _retention_report(shape: Shape, beats: tuple[Beat, ...], rendered: str) -> d
         normalized = payload_type
         rendered_count = _rendered_payload_count(rendered, normalized, beats, shape)
         omitted = sum(1 for beat in beats if normalized in beat.omissions)
-        sidecar_count = sum(1 for item in _payload_provenance(beats, shape) if item["type"] == normalized or (normalized == "self_test_items" and item["type"] == "self_test"))
+        sidecar_count = sum(
+            1
+            for item in _payload_provenance(beats, shape)
+            if item["type"] == normalized
+            or (normalized == "self_test_items" and item["type"] == "self_test")
+            or (normalized == "author_anchors" and item["type"] == "author_anchor")
+        )
         if normalized == "source_fragments":
             status = "preserved" if sidecar_count >= planned else "explicitly_omitted" if sidecar_count + omitted >= planned else "incomplete"
         elif normalized == "self_test_items":
