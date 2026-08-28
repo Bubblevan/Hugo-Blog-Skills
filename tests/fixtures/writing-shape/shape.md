@@ -1,0 +1,94 @@
+# Shape: What the selector guarantees before retry policy
+
+## Status
+- state: approved
+- source snapshot: `raw-material.md`
+- last reviewed: 2026-08-28
+
+## Working title
+
+What the selector guarantees before retry policy
+
+## Thesis
+
+The current `Selector` contract is limited to handler selection: it covers exact match, no match, and malformed registry input, while retry behavior remains a separate planned concern.
+
+## Audience prerequisites
+
+- basic Python test execution;
+- the distinction between selection and retry policy;
+- familiarity with a handler registry.
+
+## Candidate openings
+
+### Option A — Start from the test result
+- anchor evidence: `pytest tests/test_selector.py -q` → `3 passed in 0.18s`
+- reader promise: show exactly what the current contract proves and what it does not
+- thesis: the selector boundary is narrower than a general execution policy
+- overclaiming risk: do not imply retry behavior was tested
+
+### Option B — Start from the missing case
+- anchor evidence: the tests do not cover retry behavior
+- reader promise: separate a selection contract from a retry contract
+- thesis: an explicit missing case is part of the current design boundary
+- overclaiming risk: do not present the missing test as an implementation failure without author decision
+
+## Approved structure
+
+### 1. The observed selector contract
+- purpose: establish the concrete behavior supported by the current test run
+- reader question: what does the selector currently guarantee?
+- evidence references: `raw-material.md` → Observed run; command and exact result
+- claim states: verified, inferred
+- format: prose plus code block
+- gap or limitation: tests do not cover retry behavior
+
+### 2. Why selection and retry are separate
+- purpose: explain the author's current boundary decision
+- reader question: why is retry policy not part of this contract?
+- evidence references: `raw-material.md` → Decision
+- claim states: chosen
+- format: prose
+- gap or limitation: no retry design has been evaluated
+
+### 3. The next experiment
+- purpose: mark the planned registry fixture without presenting it as done
+- reader question: what evidence is still needed?
+- evidence references: `raw-material.md` → Planned work
+- claim states: planned, unknown
+- format: list
+- gap or limitation: no performance measurement was recorded
+
+## Grounded concepts
+
+- exact-match selection — observed test — grounded / verified
+- no-match result — observed test — grounded / verified
+- malformed registry entry — observed test — grounded / verified
+- retry policy is separate from selection — author decision — grounded / chosen
+
+## New concepts to ground later
+
+- real registry fixture — planned next iteration — evidence not yet available
+- retry behavior — not specified or tested — blocked for any claim about retries
+
+## Missing material
+
+- a real registry fixture;
+- retry behavior test or design evidence;
+- performance measurements.
+
+## Out of scope
+
+- implementing retry policy;
+- claiming performance characteristics;
+- generalizing from three tests to all registry implementations.
+
+## Format decisions
+
+- use the exact test command and result as a compact evidence block;
+- use prose for the boundary decision;
+- use a list for planned work and missing evidence.
+
+## Author decisions needed
+
+- whether the next article should emphasize the observed contract or the missing retry case.

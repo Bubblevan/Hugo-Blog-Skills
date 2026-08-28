@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Brand Voice"
+  short_description: "Build a private source-derived voice profile"
+  default_prompt: "Use $brand-voice to build a local voice profile from representative blog articles."

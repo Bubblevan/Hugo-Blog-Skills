@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Writing Shape"
+  short_description: "Turn raw technical material into an approved article structure"
+  default_prompt: "Use $writing-shape to propose and record an evidence-grounded article structure from this raw material."

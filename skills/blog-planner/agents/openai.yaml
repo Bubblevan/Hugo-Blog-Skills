@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Blog Planner"
+  short_description: "Plan technical post topics from Hugo history"
+  default_prompt: "Use $blog-planner to find a focused next post topic from this Hugo blog."

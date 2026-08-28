@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Blog Writer"
+  short_description: "Draft evidence-grounded technical posts"
+  default_prompt: "Use $blog-writer to draft this technical learning article from the approved brief."

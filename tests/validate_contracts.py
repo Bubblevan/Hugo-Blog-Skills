@@ -1,0 +1,80 @@
+"""Validate the first alpha contracts without touching a target Hugo site."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SHAPE = ROOT / "skills" / "writing-shape"
+FIXTURE = ROOT / "tests" / "fixtures" / "writing-shape"
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def check_skill_metadata() -> None:
+    path = SHAPE / "SKILL.md"
+    text = read(path)
+    assert text.startswith("---\n"), "SKILL.md must start with YAML front matter"
+    frontmatter, separator, body = text[4:].partition("\n---\n")
+    assert separator, "SKILL.md front matter is not closed"
+    assert re.search(r"^name:\s+writing-shape\s*$", frontmatter, re.MULTILINE)
+    description = re.search(r"^description:\s*(.+)$", frontmatter, re.MULTILINE)
+    assert description and len(description.group(1).strip()) > 40
+    assert len(text.splitlines()) < 500, "SKILL.md exceeds the context budget"
+    assert "[shape-artifact.md](references/shape-artifact.md)" in body
+
+
+def check_required_contracts() -> None:
+    for relative in (
+        "contracts/claim-state.md",
+        "contracts/grounding-ledger.md",
+        "skills/writing-shape/references/shape-artifact.md",
+    ):
+        assert (ROOT / relative).is_file(), f"missing contract: {relative}"
+
+
+def check_shape_fixture() -> None:
+    shape = read(FIXTURE / "shape.md")
+    required = (
+        "## Working title",
+        "## Thesis",
+        "## Audience prerequisites",
+        "## Candidate openings",
+        "## Approved structure",
+        "## Grounded concepts",
+        "## New concepts to ground later",
+        "## Missing material",
+        "## Out of scope",
+        "## Format decisions",
+    )
+    for heading in required:
+        assert heading in shape, f"shape fixture lacks {heading}"
+    for state in ("verified", "inferred", "chosen", "planned", "unknown"):
+        assert state in shape, f"shape fixture does not exercise claim state {state}"
+
+
+def check_source_immutability_fixture() -> None:
+    source = FIXTURE / "raw-material.md"
+    expected_hash = "9bbe6efdfe3e04fc396eb799d5a5ffd9987fa91aa94d56a6e55e0817a1ab66e1"
+    actual_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    assert actual_hash == expected_hash, (
+        "raw-material fixture changed; update the fixture deliberately and review "
+        "the source-immutability test"
+    )
+
+
+def main() -> None:
+    check_skill_metadata()
+    check_required_contracts()
+    check_shape_fixture()
+    check_source_immutability_fixture()
+    print("alpha contract checks passed")
+
+
+if __name__ == "__main__":
+    main()

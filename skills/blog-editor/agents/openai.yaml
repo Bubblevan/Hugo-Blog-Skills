@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Blog Editor"
+  short_description: "Review Hugo posts for truth and clarity"
+  default_prompt: "Use $blog-editor to review this Hugo technical post without changing its meaning."

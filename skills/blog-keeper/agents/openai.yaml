@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Blog Keeper"
+  short_description: "Audit blog links assets and metadata"
+  default_prompt: "Use $blog-keeper to run a read-only integrity audit across this Hugo blog."
