@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bubblevan Writing Beats"
+  short_description: "Walk through a technical article one grounded beat at a time"
+  default_prompt: "Use $writing-beats to write the next beat."
