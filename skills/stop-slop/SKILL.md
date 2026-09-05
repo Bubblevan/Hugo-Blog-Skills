@@ -11,6 +11,7 @@ Use this as a focused prose pass inside the article workflow. Read `blog-config.
 
 For Chinese articles, apply the practical guidance in [`awesome-humanizer-zh`](https://github.com/Aleph-000/awesome-humanizer-zh/blob/main/SKILL.md) as a source-informed checklist. Use the detailed examples and scan vocabulary in [humanizer-zh.md](references/humanizer-zh.md):
 
+- Delete filler phrases, break formulaic structures, vary rhythm, trust the reader, remove slogan-like sentences, and preserve appropriate personality.
 - Give unfamiliar people, scenes, quotations, examples, and background enough context before analyzing them.
 - Prefer concrete actions, inputs, outputs, logs, and observable details over abstract praise, inflated importance, or repeated `“XX感”` summaries.
 - Reduce mechanical hooks, empty transitions, forced `“不是……而是……”` contrasts, repeated section conclusions, and one-sentence paragraphs that only announce significance.
