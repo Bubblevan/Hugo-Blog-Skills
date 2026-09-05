@@ -12,6 +12,16 @@
 - claims of causation based only on sequence;
 - chatbot artifacts such as unresolved citation markers or chat sign-offs.
 
+## Chinese-specific signals
+
+- an unfamiliar quotation, person, scene, or example appears before its context is explained;
+- abstract praise or repeated `“XX感”` replaces an observable action, sound, image, input, output, or result;
+- a paragraph opens with a stock hook or closes with a slogan-like meaning statement;
+- `“不是……而是……”`, `“从……到……”`, or `“既……又……”` is repeated without clarifying a real distinction;
+- a single-character verb, adjective, or adverb creates an unfamiliar collocation only to make the sentence sound compact;
+- second-person empathy, canned reassurance, or a deliberately deep/solemn tone is added without support from the author's sample;
+- several consecutive paragraphs repeat the same transition word or pronoun instead of naming the changing subject.
+
 ## Preserve
 
 - one intentional contrast that clarifies a real misunderstanding;
@@ -20,6 +30,8 @@
 - em dashes, quotation marks, equations, or bilingual terms when required by the source or site rules;
 - passive voice when the actor is unknown or unimportant;
 - hedges that represent genuine uncertainty.
+- deliberate first-person experience, humor, uneven rhythm, and ordinary phrasing that reflect the author's voice;
+- a short paragraph or complete quotation when it carries evidence rather than a slogan.
 
 ## Final check
 

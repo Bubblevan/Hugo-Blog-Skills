@@ -7,6 +7,18 @@ description: Detect and remove generic machine-written patterns from Chinese or 
 
 Use this as a focused prose pass inside the article workflow. Read `blog-config.md` and, when available, the local `brand-voice` profile before editing.
 
+## Chinese prose baseline
+
+For Chinese articles, apply the practical guidance in [`awesome-humanizer-zh`](https://github.com/Aleph-000/awesome-humanizer-zh/blob/main/SKILL.md) as a source-informed checklist. Use the detailed examples and scan vocabulary in [humanizer-zh.md](references/humanizer-zh.md):
+
+- Give unfamiliar people, scenes, quotations, examples, and background enough context before analyzing them.
+- Prefer concrete actions, inputs, outputs, logs, and observable details over abstract praise, inflated importance, or repeated `“XX感”` summaries.
+- Reduce mechanical hooks, empty transitions, forced `“不是……而是……”` contrasts, repeated section conclusions, and one-sentence paragraphs that only announce significance.
+- Check for compressed or unfamiliar word combinations, especially single-character verbs or adjectives used only to sound concise; rewrite them only when the full sentence becomes more natural.
+- Do not insert reader reactions, fake warmth, stock empathy, or a more serious voice. Keep the writer's uncertainty, humor, questions, and changes of mind when they are present.
+
+The scan vocabulary is advisory rather than a phrase blacklist. A single contrast, short paragraph, list, passive sentence, or punctuation mark is not enough to justify an edit. Site-specific `writing_rules`, factual evidence, technical identifiers, and the author's actual voice always take precedence.
+
 ## Workflow
 
 1. Create a one-line brief: language, audience, purpose, and domain terms that must remain exact.

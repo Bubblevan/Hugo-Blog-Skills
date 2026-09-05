@@ -25,6 +25,12 @@ Skills compose through inspectable artifacts such as `source-set.md`, `article-i
 
 The canonical source is `skills/`. Installers and harness-specific adapters may copy these folders into `.agents/skills/`, `.claude/skills/`, or another supported discovery path.
 
+## Prose quality baseline
+
+The Chinese prose pass in `skills/stop-slop` incorporates the practical guidance from [`awesome-humanizer-zh`](https://github.com/Aleph-000/awesome-humanizer-zh/blob/main/SKILL.md): introduce context before unfamiliar quotations or examples, prefer concrete observations over abstract praise, reduce stock transitions and forced contrasts, avoid isolated slogan-like conclusions, and use natural modern Chinese rather than compressed or unfamiliar word combinations. Detailed positive/negative examples, explanations, scan vocabulary, and exceptions live in [`humanizer-zh.md`](skills/stop-slop/references/humanizer-zh.md).
+
+These are review signals, not a blacklist. The pass must preserve claims, polarity, uncertainty, numbers, dates, citations, code, commands, and the author's deliberate voice. Site-specific rules in the configured blog's `writing_rules` take precedence; for Bubblevan's site, the adapter points to `content/blog/AGENTS.md`.
+
 ## Configure a blog
 
 Copy [`templates/bubblevan-blog-config.example.md`](templates/bubblevan-blog-config.example.md) to the blog repository as `blog-config.md`, then adjust the values. The Skill Pack never assumes that the blog lives beside this repository and never stores the author's voice profile in this public repository.
