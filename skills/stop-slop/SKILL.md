@@ -1,11 +1,11 @@
 ---
 name: stop-slop
-description: Detect and remove generic machine-written patterns from Chinese or English technical blog prose while preserving facts, uncertainty, code, citations, and the author's stance. Use during drafting, editing, or a final prose pass when text sounds templated or over-polished. Do not use to rewrite code or declare that a human wrote a passage.
+description: Review Chinese or English blog prose for machine-written patterns, and Chinese dialogue, fiction, or roleplay for 鱼八股, 言情八股, and repetitive gestures. Use for diagnosis or targeted revision. Preserve source facts, authorial voice, and established story facts.
 ---
 
 # Remove generic machine prose
 
-Use this as a focused prose pass inside the article workflow. Read `blog-config.md` and, when available, the local `brand-voice` profile before editing.
+Use this for a focused prose pass. For blog work, read the site's `blog-config.md` and local `brand-voice` profile when available. For standalone dialogue or fiction, use the supplied scene, speaker, and genre context.
 
 ## Chinese prose baseline
 
@@ -20,10 +20,17 @@ For Chinese articles, apply the practical guidance in [`awesome-humanizer-zh`](h
 
 The scan vocabulary is advisory rather than a phrase blacklist. A single contrast, short paragraph, list, passive sentence, or punctuation mark is not enough to justify an edit. Site-specific `writing_rules`, factual evidence, technical identifiers, and the author's actual voice always take precedence.
 
+## Chinese dialogue and narrative
+
+- For templated acknowledgments, canned reversals, and series of clipped sentences, read [fish-style.md](references/fish-style.md). Apply it to original blog prose or conversational passages when those symptoms occur.
+- For fiction, romance, and roleplay narration, read [fiction-style.md](references/fiction-style.md). Apply both references when a scene contains affected dialogue and narration. Preserve the difference between quoted source material and editable character dialogue.
+- For a candidate list, pass editable Chinese prose to `python scripts/scan_zh_patterns.py PATH --mode all` (relative to this skill directory). Use `fish` or `fiction` for one pass. Scan a plain-text excerpt with protected material replaced by blank lines to keep line numbers, or use `-` for UTF-8 stdin. Confirm every hit in context and review structures and story causality manually.
+- When the user asks for a review or the requested action is ambiguous, report the strongest findings with location, original wording, and a suggested change. Apply local edits when asked to revise. For new text, run the relevant checks before returning it.
+
 ## Workflow
 
 1. Create a one-line brief: language, audience, purpose, and domain terms that must remain exact.
-2. Mask fenced code, commands, equations, tables with data, quoted source text, URLs, and front matter. Do not count those regions as prose signals.
+2. Mask fenced code, commands, equations, tables with data, quoted source text, URLs, and front matter. Editable fictional dialogue remains in scope.
 3. Scan for filler openers, empty conclusions, stacked hedges, repeated contrast templates, forced triples, uniform sentence rhythm, over-explanation, fake certainty, generic value claims, chatbot citation artifacts, and needless typography.
 4. Verify semantic anchors before and after editing: claim, polarity, causation, quantifier, negation, number, date, and citation. If an edit would change one, preserve the original or flag it for verification.
 5. Use light edits first: delete filler, replace a vague verb with a concrete one, merge repeated sentences, vary rhythm naturally, and restore the author's actual experience. Do not add personality that was not present.

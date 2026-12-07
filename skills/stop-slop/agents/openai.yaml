@@ -1,4 +1,4 @@
 interface:
   display_name: "Bubblevan Stop Slop"
   short_description: "Remove generic machine prose safely"
-  default_prompt: "Use $stop-slop to clean machine-like prose while preserving technical facts and stance."
+  default_prompt: "Use $stop-slop to review or revise machine-like prose, Chinese dialogue, or fiction while preserving technical facts, voice, and story continuity."

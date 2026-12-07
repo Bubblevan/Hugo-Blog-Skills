@@ -29,6 +29,8 @@ The canonical source is `skills/`. Installers and harness-specific adapters may 
 
 The Chinese prose pass in `skills/stop-slop` incorporates the practical guidance from [`awesome-humanizer-zh`](https://github.com/Aleph-000/awesome-humanizer-zh/blob/main/SKILL.md): introduce context before unfamiliar quotations or examples, prefer concrete observations over abstract praise, reduce stock transitions and forced contrasts, avoid isolated slogan-like conclusions, and use natural modern Chinese rather than compressed or unfamiliar word combinations. Detailed positive/negative examples, explanations, scan vocabulary, and exceptions live in [`humanizer-zh.md`](skills/stop-slop/references/humanizer-zh.md).
 
+Use `$stop-slop` for Chinese dialogue, fiction, and roleplay as well. [Fish-style review](skills/stop-slop/references/fish-style.md) covers empty acknowledgments and conversational templates. [Fiction review](skills/stop-slop/references/fiction-style.md) covers repetitive gestures, narration, and story causality. To list surface matches with line and column numbers, run `python skills/stop-slop/scripts/scan_zh_patterns.py PATH --mode all` on a UTF-8 plain-text excerpt containing only editable prose.
+
 These are review signals, not a blacklist. The pass must preserve claims, polarity, uncertainty, numbers, dates, citations, code, commands, and the author's deliberate voice. Site-specific rules in the configured blog's `writing_rules` take precedence; for Bubblevan's site, the adapter points to `content/blog/AGENTS.md`.
 
 ## Configure a blog
